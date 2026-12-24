@@ -1,0 +1,84 @@
+"""Centralized configuration and logging setup for Mentora."""
+
+from __future__ import annotations
+
+import logging
+import os
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+load_dotenv(BASE_DIR / ".env")
+
+
+def _resolve_database_url(raw_url: str) -> str:
+    """Resolve relative SQLite paths against the repository root directory."""
+    prefix = "sqlite:///"
+    if raw_url.startswith(prefix):
+        db_part = raw_url[len(prefix) :]
+        db_path = Path(db_part)
+        if not db_path.is_absolute():
+            db_path = (BASE_DIR / db_path).resolve()
+        db_path.parent.mkdir(parents=True, exist_ok=True)
+        return f"{prefix}{db_path.as_posix()}"
+    return raw_url
+
+
+@dataclass(frozen=True)
+class Settings:
+    """Application settings loaded from environment variables with safe defaults."""
+
+    app_name: str = os.getenv("APP_NAME", "Mentora")
+    app_tagline: str = os.getenv("APP_TAGLINE", "Learn smarter. Remember longer.")
+    app_subtitle: str = "Your personal AI-powered study companion."
+    app_env: str = os.getenv("APP_ENV", "development")
+    log_level: str = os.getenv("LOG_LEVEL", "INFO")
+
+    base_dir: Path = BASE_DIR
+    data_dir: Path = BASE_DIR / "data"
+    assets_dir: Path = BASE_DIR / "assets"
+
+    database_url: str = _resolve_database_url(
+        os.getenv("DATABASE_URL", "sqlite:///data/mentora.db")
+    )
+    min_password_length: int = int(os.getenv("MIN_PASSWORD_LENGTH", "8"))
+    bcrypt_rounds: int = int(os.getenv("BCRYPT_ROUNDS", "12"))
+
+    github_repo_url: str = "https://github.com/VamsiKamaL07/Mentora"
+
+    palette: dict[str, str] = field(
+        default_factory=lambda: {
+            "background": "#FAF7F0",
+            "sidebar": "#F0E8DA",
+            "primary_mocha": "#8B654A",
+            "dark_chocolate": "#38291F",
+            "secondary_brown": "#71533D",
+            "muted_caramel": "#B68B65",
+            "card": "#FFFFFF",
+            "border": "#E5D8C7",
+            "highlight": "#EDE1D1",
+        }
+    )
+
+
+settings = Settings()
+
+
+def configure_logging() -> logging.Logger:
+    """Configure root application logging once and return the Mentora logger."""
+    level = getattr(logging, settings.log_level.upper(), logging.INFO)
+    root_logger = logging.getLogger()
+    if not root_logger.handlers:
+        logging.basicConfig(
+            level=level,
+            format="%(asctime)s | %(levelname)-8s | %(name)s | %(message)s",
+            datefmt="%Y-%m-%d %H:%M:%S",
+        )
+    else:
+        root_logger.setLevel(level)
+
+    logger = logging.getLogger("mentora")
+    logger.setLevel(level)
+    return logger

@@ -1,0 +1,32 @@
+<svg width="128" height="128" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mentora Logo">
+  <defs>
+    <linearGradient id="mentoraBg" x1="16" y1="12" x2="112" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8B654A" />
+      <stop offset="100%" stop-color="#38291F" />
+    </linearGradient>
+    <linearGradient id="mentoraGold" x1="40" y1="36" x2="90" y2="88" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FAF7F0" />
+      <stop offset="100%" stop-color="#EDE1D1" />
+    </linearGradient>
+    <linearGradient id="mentoraSpark" x1="64" y1="22" x2="64" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E6C38E" />
+      <stop offset="100%" stop-color="#B68B65" />
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="112" height="112" rx="28" fill="url(#mentoraBg)" />
+  <rect x="11" y="11" width="106" height="106" rx="25" stroke="#B68B65" stroke-opacity="0.35" stroke-width="1.5" />
+  <!-- Open book pages -->
+  <path d="M64 49C55 43 43 41 32 43V86C43 84 55 86 64 92V49Z" fill="url(#mentoraGold)" />
+  <path d="M64 49C73 43 85 41 96 43V86C85 84 73 86 64 92V49Z" fill="#F0E8DA" />
+  <!-- Spine shadow & center line -->
+  <path d="M64 49V92" stroke="#8B654A" stroke-width="2.2" stroke-linecap="round" />
+  <!-- Subtle page lines -->
+  <path d="M39 54C46 53 53 54 58 57" stroke="#B68B65" stroke-width="2" stroke-linecap="round" stroke-opacity="0.7" />
+  <path d="M39 63C46 62 53 63 58 66" stroke="#B68B65" stroke-width="2" stroke-linecap="round" stroke-opacity="0.7" />
+  <path d="M39 72C46 71 53 72 58 75" stroke="#B68B65" stroke-width="2" stroke-linecap="round" stroke-opacity="0.55" />
+  <path d="M89 54C82 53 75 54 70 57" stroke="#8B654A" stroke-width="2" stroke-linecap="round" stroke-opacity="0.5" />
+  <path d="M89 63C82 62 75 63 70 66" stroke="#8B654A" stroke-width="2" stroke-linecap="round" stroke-opacity="0.5" />
+  <path d="M89 72C82 71 75 72 70 75" stroke="#8B654A" stroke-width="2" stroke-linecap="round" stroke-opacity="0.4" />
+  <!-- Subtle illuminated spark above book -->
+  <path d="M64 24L66.8 32.2L75 35L66.8 37.8L64 46L61.2 37.8L53 35L61.2 32.2L64 24Z" fill="url(#mentoraSpark)" />
+</svg>

@@ -1,0 +1,585 @@
+/* ==========================================================================
+   Mentora Design System — Warm Ivory & Mocha Aesthetic
+   Palette:
+     Main background : #FAF7F0
+     Sidebar         : #F0E8DA
+     Primary mocha   : #8B654A
+     Dark chocolate  : #38291F
+     Secondary brown : #71533D
+     Muted caramel   : #B68B65
+     Card background : #FFFFFF
+     Border          : #E5D8C7
+     Soft highlight  : #EDE1D1
+   ========================================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
+
+:root {
+    --mentora-bg: #FAF7F0;
+    --mentora-sidebar: #F0E8DA;
+    --mentora-mocha: #8B654A;
+    --mentora-chocolate: #38291F;
+    --mentora-brown: #71533D;
+    --mentora-caramel: #B68B65;
+    --mentora-card: #FFFFFF;
+    --mentora-border: #E5D8C7;
+    --mentora-highlight: #EDE1D1;
+    --mentora-shadow-sm: 0 4px 14px rgba(56, 41, 31, 0.05);
+    --mentora-shadow-md: 0 14px 36px rgba(56, 41, 31, 0.08);
+    --mentora-radius: 16px;
+}
+
+html,
+body,
+[data-testid="stAppViewContainer"] {
+    background-color: var(--mentora-bg);
+    color: var(--mentora-chocolate);
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+/* Keep native Streamlit header transparent so sidebar collapse control stays accessible */
+[data-testid="stHeader"] {
+    background: transparent !important;
+}
+
+[data-testid="stDecoration"] {
+    display: none;
+}
+
+.block-container {
+    padding-top: 2rem;
+    padding-bottom: 2.5rem;
+    max-width: 1180px;
+}
+
+/* Typography */
+h1, h2, h3, .mentora-serif {
+    font-family: "Cormorant Garamond", Georgia, serif;
+    color: var(--mentora-chocolate);
+    letter-spacing: -0.01em;
+}
+
+p, span, label, div {
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+/* Sidebar Styling */
+[data-testid="stSidebar"] {
+    background-color: var(--mentora-sidebar) !important;
+    border-right: 1px solid var(--mentora-border);
+}
+
+[data-testid="stSidebar"] .block-container {
+    padding-top: 1.25rem;
+    padding-bottom: 1.5rem;
+}
+
+.mentora-sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.25rem 0.25rem 0.9rem;
+    border-bottom: 1px solid var(--mentora-border);
+    margin-bottom: 0.9rem;
+}
+
+.mentora-sidebar-brand img {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    box-shadow: var(--mentora-shadow-sm);
+}
+
+.mentora-sidebar-title {
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: var(--mentora-chocolate);
+    line-height: 1.05;
+    margin: 0;
+}
+
+.mentora-sidebar-tag {
+    font-size: 0.74rem;
+    color: var(--mentora-brown);
+    margin: 0.1rem 0 0;
+}
+
+.mentora-nav-group-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--mentora-brown);
+    margin: 0.85rem 0 0.4rem 0.25rem;
+    opacity: 0.85;
+}
+
+.mentora-sidebar-user {
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid var(--mentora-border);
+    border-radius: 14px;
+    padding: 0.75rem 0.85rem;
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin-bottom: 0.75rem;
+}
+
+.mentora-avatar-badge {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #8B654A 0%, #71533D 100%);
+    color: #FFFFFF;
+    font-weight: 700;
+    font-size: 0.85rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.mentora-user-meta-name {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--mentora-chocolate);
+    line-height: 1.2;
+}
+
+.mentora-user-meta-email {
+    font-size: 0.74rem;
+    color: var(--mentora-brown);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 155px;
+}
+
+/* Sidebar Navigation Buttons */
+[data-testid="stSidebar"] .stButton > button {
+    width: 100%;
+    justify-content: flex-start !important;
+    text-align: left !important;
+    border-radius: 11px !important;
+    padding: 0.52rem 0.85rem !important;
+    font-size: 0.9rem !important;
+    font-weight: 500 !important;
+    border: 1px solid transparent !important;
+    transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.14s ease !important;
+}
+
+[data-testid="stSidebar"] .stButton > button[kind="secondary"] {
+    background-color: transparent !important;
+    color: var(--mentora-chocolate) !important;
+}
+
+[data-testid="stSidebar"] .stButton > button[kind="secondary"]:hover {
+    background-color: var(--mentora-highlight) !important;
+    border-color: var(--mentora-border) !important;
+}
+
+[data-testid="stSidebar"] .stButton > button[kind="primary"] {
+    background-color: var(--mentora-mocha) !important;
+    color: #FFFFFF !important;
+    font-weight: 600 !important;
+    box-shadow: 0 4px 12px rgba(139, 101, 74, 0.22) !important;
+}
+
+/* Global Buttons */
+.stButton > button,
+[data-testid="stFormSubmitButton"] > button {
+    border-radius: 11px !important;
+    font-weight: 600 !important;
+    font-size: 0.92rem !important;
+    padding: 0.56rem 1.15rem !important;
+    transition: all 0.18s ease !important;
+}
+
+.stButton > button[kind="primary"],
+[data-testid="stFormSubmitButton"] > button[kind="primary"],
+[data-testid="stFormSubmitButton"] > button {
+    background: linear-gradient(180deg, #8B654A 0%, #7B583F 100%) !important;
+    color: #FFFFFF !important;
+    border: 1px solid #71533D !important;
+    box-shadow: 0 6px 16px rgba(139, 101, 74, 0.2) !important;
+}
+
+.stButton > button[kind="primary"]:hover,
+[data-testid="stFormSubmitButton"] > button:hover {
+    background: linear-gradient(180deg, #71533D 0%, #5E4431 100%) !important;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(56, 41, 31, 0.22) !important;
+}
+
+.stButton > button[kind="secondary"] {
+    background-color: var(--mentora-card) !important;
+    color: var(--mentora-chocolate) !important;
+    border: 1px solid var(--mentora-border) !important;
+}
+
+.stButton > button[kind="secondary"]:hover {
+    background-color: var(--mentora-highlight) !important;
+    border-color: var(--mentora-caramel) !important;
+}
+
+/* Inputs & Form Controls */
+[data-testid="stTextInput"] input,
+[data-testid="stTextArea"] textarea {
+    background-color: #FFFDF9 !important;
+    border: 1px solid var(--mentora-border) !important;
+    border-radius: 11px !important;
+    color: var(--mentora-chocolate) !important;
+    padding: 0.6rem 0.85rem !important;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease !important;
+}
+
+[data-testid="stTextInput"] input:focus,
+[data-testid="stTextArea"] textarea:focus {
+    border-color: var(--mentora-mocha) !important;
+    box-shadow: 0 0 0 3px rgba(139, 101, 74, 0.14) !important;
+}
+
+/* Bordered Streamlit containers styled as cards */
+[data-testid="stVerticalBlockBorderWrapper"] {
+    background-color: var(--mentora-card) !important;
+    border: 1px solid var(--mentora-border) !important;
+    border-radius: var(--mentora-radius) !important;
+    box-shadow: var(--mentora-shadow-sm) !important;
+    padding: 0.35rem 0.5rem !important;
+}
+
+/* Auth Shell */
+.mentora-auth-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    margin-bottom: 1.2rem;
+}
+
+.mentora-auth-header img {
+    width: 58px;
+    height: 58px;
+    margin-bottom: 0.7rem;
+    border-radius: 15px;
+    box-shadow: 0 10px 24px rgba(56, 41, 31, 0.14);
+}
+
+.mentora-auth-brand {
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 1.85rem;
+    font-weight: 700;
+    color: var(--mentora-chocolate);
+    letter-spacing: 0.08em;
+    margin: 0;
+}
+
+.mentora-auth-heading {
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--mentora-chocolate);
+    margin: 0.25rem 0 0.2rem;
+    line-height: 1.15;
+}
+
+.mentora-auth-sub {
+    font-size: 0.94rem;
+    color: var(--mentora-brown);
+    margin: 0 0 0.4rem;
+}
+
+.mentora-mvp-note {
+    margin-top: 1rem;
+    padding: 0.75rem 1rem;
+    border-radius: 12px;
+    background-color: var(--mentora-highlight);
+    border: 1px solid var(--mentora-border);
+    font-size: 0.8rem;
+    color: var(--mentora-brown);
+    text-align: center;
+}
+
+/* Dashboard Hero Banner */
+.mentora-hero {
+    background: linear-gradient(135deg, #FFFFFF 0%, #FBF6EC 65%, #F3E9D8 100%);
+    border: 1px solid var(--mentora-border);
+    border-radius: 20px;
+    padding: 1.65rem 1.85rem;
+    box-shadow: var(--mentora-shadow-sm);
+    margin-bottom: 1.35rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.mentora-date-pill {
+    display: inline-block;
+    padding: 0.28rem 0.75rem;
+    border-radius: 999px;
+    background-color: var(--mentora-highlight);
+    border: 1px solid var(--mentora-border);
+    color: var(--mentora-brown);
+    font-size: 0.78rem;
+    font-weight: 600;
+    margin-bottom: 0.55rem;
+}
+
+.mentora-hero-title {
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: clamp(1.85rem, 2.8vw, 2.35rem);
+    font-weight: 700;
+    color: var(--mentora-chocolate);
+    margin: 0;
+    line-height: 1.15;
+}
+
+.mentora-hero-subtitle {
+    color: var(--mentora-brown);
+    font-size: 0.98rem;
+    margin: 0.35rem 0 0;
+}
+
+.mentora-hero-meta {
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid var(--mentora-border);
+    border-radius: 14px;
+    padding: 0.8rem 1.1rem;
+    min-width: 190px;
+    text-align: left;
+}
+
+.mentora-hero-meta-label {
+    font-size: 0.73rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--mentora-brown);
+    font-weight: 700;
+}
+
+.mentora-hero-meta-value {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--mentora-chocolate);
+    margin-top: 0.15rem;
+}
+
+/* Feature Cards */
+.mentora-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.65rem;
+}
+
+.mentora-icon-badge {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background-color: var(--mentora-highlight);
+    border: 1px solid var(--mentora-border);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    color: var(--mentora-mocha);
+    flex-shrink: 0;
+}
+
+.mentora-status-pill {
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 0.2rem 0.62rem;
+    border-radius: 999px;
+    background-color: #F7F1E7;
+    color: var(--mentora-brown);
+    border: 1px solid var(--mentora-border);
+    white-space: nowrap;
+}
+
+.mentora-status-pill--active {
+    background-color: #EFE5D8;
+    color: var(--mentora-mocha);
+    border-color: var(--mentora-caramel);
+}
+
+.mentora-card-title {
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 1.32rem;
+    font-weight: 700;
+    color: var(--mentora-chocolate);
+    margin: 0 0 0.3rem;
+}
+
+.mentora-card-desc {
+    font-size: 0.88rem;
+    color: var(--mentora-brown);
+    line-height: 1.48;
+    min-height: 2.6rem;
+    margin: 0 0 0.55rem;
+}
+
+.mentora-card-stat {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--mentora-mocha);
+    margin-bottom: 0.35rem;
+}
+
+/* Section Headers & Empty States */
+.mentora-section-title {
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 1.48rem;
+    font-weight: 700;
+    color: var(--mentora-chocolate);
+    margin: 0.35rem 0 0.75rem;
+}
+
+.mentora-empty-state {
+    background-color: #FFFFFF;
+    border: 1.5px dashed var(--mentora-border);
+    border-radius: 16px;
+    padding: 1.5rem 1.4rem;
+    text-align: center;
+}
+
+.mentora-empty-icon {
+    width: 48px;
+    height: 48px;
+    margin: 0 auto 0.75rem;
+    border-radius: 14px;
+    background-color: var(--mentora-highlight);
+    color: var(--mentora-mocha);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+}
+
+.mentora-empty-title {
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 1.32rem;
+    font-weight: 700;
+    color: var(--mentora-chocolate);
+    margin: 0 0 0.3rem;
+}
+
+.mentora-empty-copy {
+    font-size: 0.9rem;
+    color: var(--mentora-brown);
+    max-width: 520px;
+    margin: 0 auto;
+    line-height: 1.55;
+}
+
+.mentora-step-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+}
+
+.mentora-step-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.7rem 0.85rem;
+    background: #FAF7F0;
+    border: 1px solid var(--mentora-border);
+    border-radius: 12px;
+}
+
+.mentora-step-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--mentora-mocha);
+    color: #FFFFFF;
+    font-size: 0.76rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 0.08rem;
+}
+
+.mentora-step-text {
+    font-size: 0.86rem;
+    color: var(--mentora-chocolate);
+    line-height: 1.45;
+}
+
+/* Coming-Soon Module Page */
+.mentora-page-banner {
+    background: linear-gradient(135deg, #FFFFFF 0%, #FAF5EB 100%);
+    border: 1px solid var(--mentora-border);
+    border-radius: 18px;
+    padding: 1.35rem 1.55rem;
+    margin-bottom: 1.15rem;
+    box-shadow: var(--mentora-shadow-sm);
+}
+
+.mentora-page-kicker {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--mentora-mocha);
+    margin-bottom: 0.25rem;
+}
+
+.mentora-page-title {
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--mentora-chocolate);
+    margin: 0 0 0.3rem;
+}
+
+.mentora-page-subtitle {
+    font-size: 0.94rem;
+    color: var(--mentora-brown);
+    margin: 0;
+}
+
+.mentora-info-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.65rem 0;
+    border-bottom: 1px solid #F0E8DA;
+    font-size: 0.9rem;
+}
+
+.mentora-info-row:last-child {
+    border-bottom: none;
+}
+
+.mentora-info-label {
+    color: var(--mentora-brown);
+    font-weight: 500;
+}
+
+.mentora-info-value {
+    color: var(--mentora-chocolate);
+    font-weight: 600;
+}
+
+@media (max-width: 768px) {
+    .block-container {
+        padding-top: 1.25rem;
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+
+    .mentora-hero {
+        padding: 1.2rem;
+    }
+
+    .mentora-hero-meta {
+        width: 100%;
+    }
+}
