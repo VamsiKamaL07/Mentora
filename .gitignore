@@ -33,15 +33,18 @@ env/
 *.pem
 *.key
 
-# Local database & user uploads
+# Local database, user uploads, and vector stores
 data/*.db
 data/*.sqlite
 data/*.sqlite3
 data/uploads/
+data/vector_store/
 data/chroma/
+data/temp/
 *.db
 *.sqlite
 *.sqlite3
+*.tmp
 
 # Logs & testing
 logs/

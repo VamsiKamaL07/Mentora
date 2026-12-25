@@ -45,6 +45,9 @@ class DocumentSummaryDTO:
     title: str
     filename: str
     page_count: int
+    chunk_count: int
+    file_size: int
+    processing_status: str
     created_at: datetime
     last_viewed_at: Optional[datetime]
 
@@ -293,8 +296,11 @@ class LocalSQLiteAuthService:
                     DocumentSummaryDTO(
                         id=doc.id,
                         title=doc.title,
-                        filename=doc.filename,
+                        filename=doc.original_filename,
                         page_count=doc.page_count,
+                        chunk_count=doc.chunk_count,
+                        file_size=doc.file_size,
+                        processing_status=doc.processing_status,
                         created_at=doc.created_at,
                         last_viewed_at=doc.last_viewed_at,
                     )

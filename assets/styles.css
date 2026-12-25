@@ -583,3 +583,112 @@ p, span, label, div {
         width: 100%;
     }
 }
+
+/* ==========================================================================
+   Day 2 — Smart PDF Library & Document Details
+   ========================================================================== */
+
+.mentora-metric-card {
+    background: #FFFFFF;
+    border: 1px solid var(--mentora-border);
+    border-radius: 14px;
+    padding: 0.95rem 1.05rem;
+    box-shadow: var(--mentora-shadow-sm);
+}
+
+.mentora-metric-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--mentora-brown);
+}
+
+.mentora-metric-value {
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 1.85rem;
+    font-weight: 700;
+    color: var(--mentora-chocolate);
+    line-height: 1.1;
+    margin-top: 0.25rem;
+}
+
+.mentora-doc-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.55rem;
+}
+
+.mentora-doc-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+}
+
+.mentora-doc-name {
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 1.26rem;
+    font-weight: 700;
+    color: var(--mentora-chocolate);
+    line-height: 1.2;
+    word-break: break-word;
+}
+
+.mentora-doc-sub {
+    font-size: 0.8rem;
+    color: var(--mentora-brown);
+    margin-top: 0.12rem;
+}
+
+.mentora-doc-meta-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.1rem;
+    font-size: 0.82rem;
+    color: var(--mentora-brown);
+    padding: 0.45rem 0 0.65rem;
+    border-top: 1px solid #F2EAE0;
+    margin-top: 0.45rem;
+}
+
+.mentora-badge-ready {
+    background-color: #EAE3D5;
+    color: #38291F;
+    border: 1px solid #B68B65;
+}
+
+.mentora-badge-failed {
+    background-color: #FBECE9;
+    color: #7D2D23;
+    border: 1px solid #E3B6AE;
+}
+
+.mentora-page-preview {
+    background-color: #FAF7F0;
+    border: 1px solid var(--mentora-border);
+    border-radius: 12px;
+    padding: 0.85rem 1rem;
+    margin-bottom: 0.75rem;
+}
+
+.mentora-page-preview-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--mentora-mocha);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.4rem;
+}
+
+.mentora-page-preview-body {
+    font-size: 0.86rem;
+    line-height: 1.55;
+    color: var(--mentora-chocolate);
+    white-space: pre-wrap;
+    word-break: break-word;
+}

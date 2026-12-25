@@ -1,4 +1,4 @@
-# Mentora Day 1 Core Dependencies
+# Mentora Day 1 & Day 2 Dependencies
 streamlit>=1.38.0
 SQLAlchemy>=2.0.23
 bcrypt>=4.1.2
@@ -7,9 +7,12 @@ pydantic>=2.0.0
 email-validator>=2.1.0
 pytest>=8.0.0
 
-# Planned AI & RAG Dependencies (Days 2-5)
+# Day 2 — PDF Processing, Text Splitting, Embeddings & Vector Store
+pymupdf>=1.24.0
+langchain-text-splitters>=0.3.0
+sentence-transformers>=3.0.0
+chromadb>=0.5.0
+
+# Planned LLM & Orchestration Dependencies (Days 3-5)
 # google-genai
 # langchain
-# sentence-transformers
-# chromadb
-# pymupdf

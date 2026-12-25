@@ -5,7 +5,14 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from typing import Optional
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String
+from sqlalchemy import (
+    Boolean,
+    DateTime,
+    ForeignKey,
+    Integer,
+    String,
+    UniqueConstraint,
+)
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
@@ -56,21 +63,36 @@ class User(Base):
 
 
 class Document(Base):
-    """Uploaded study document metadata (populated starting in Day 2)."""
+    """Uploaded study document metadata linked to an authenticated student."""
 
     __tablename__ = "documents"
+    __table_args__ = (
+        UniqueConstraint("user_id", "file_hash", name="uq_user_document_hash"),
+    )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     user_id: Mapped[int] = mapped_column(
         Integer, ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False
     )
     title: Mapped[str] = mapped_column(String(255), nullable=False)
-    filename: Mapped[str] = mapped_column(String(255), nullable=False)
-    file_size_bytes: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    original_filename: Mapped[str] = mapped_column(String(255), nullable=False)
+    stored_filename: Mapped[str] = mapped_column(String(255), nullable=False)
+    file_hash: Mapped[str] = mapped_column(String(64), index=True, nullable=False)
+    file_size: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     page_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
-    status: Mapped[str] = mapped_column(String(40), default="ready", nullable=False)
+    extracted_character_count: Mapped[int] = mapped_column(
+        Integer, default=0, nullable=False
+    )
+    chunk_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    processing_status: Mapped[str] = mapped_column(
+        String(40), default="ready", nullable=False
+    )
+    error_message: Mapped[Optional[str]] = mapped_column(String(500), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utc_now, nullable=False
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utc_now, onupdate=utc_now, nullable=False
     )
     last_viewed_at: Mapped[Optional[datetime]] = mapped_column(
         DateTime(timezone=True), nullable=True
@@ -79,4 +101,4 @@ class Document(Base):
     owner: Mapped["User"] = relationship(back_populates="documents")
 
     def __repr__(self) -> str:
-        return f"<Document id={self.id} title={self.title!r}>"
+        return f"<Document id={self.id} filename={self.original_filename!r}>"

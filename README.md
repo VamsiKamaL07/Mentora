@@ -2,7 +2,7 @@
 
 **Learn smarter. Remember longer.**
 
-Mentora is an AI-powered personal study assistant built to help students turn academic PDFs into an interactive, memorable learning workspace. Over a structured 5-day build, Mentora evolves from a polished authentication and workspace foundation into a full Retrieval-Augmented Generation (RAG) study companion capable of document chat, summaries, active-recall MCQs, exam preparation, and concise revision notes.
+Mentora is an AI-powered personal study assistant built to help students turn academic PDFs into an interactive, memorable learning workspace. Over a structured 5-day build, Mentora evolves from a polished student workspace into a full Retrieval-Augmented Generation (RAG) study companion capable of document Q&A, smart summaries, active-recall MCQs, exam preparation, and concise revision notes.
 
 ---
 
@@ -14,176 +14,197 @@ Students frequently juggle hundreds of pages of lecture slides, textbooks, and r
 
 - Provide a calm, distraction-free study workspace tailored for long reading and learning sessions.
 - Establish secure, modular local authentication and user profile persistence for MVP development.
-- Architect a clean separation between UI views, session state, database persistence, and upcoming AI/RAG services.
-- Prepare extensible routes and data models for PDF ingestion, vector indexing, conversational Q&A, summaries, MCQs, and exam prep in Days 2–5.
+- Build a reliable, user-isolated PDF ingestion pipeline (PyMuPDF extraction, page-aware LangChain chunking, local Sentence Transformers embeddings, and persistent ChromaDB storage).
+- Prepare an accurate semantic retrieval layer ready for Day 3 Gemini-powered document conversations with page citations.
 
 ---
 
-## Features Implemented on Day 1
+## Development Progress
 
-- **Cinematic 3D Book-Opening Welcome Screen**
-  - Pure CSS 3D hardcover book animation with gently flipping pages, warm golden ambient lighting, floating illuminated dust particles, subtle camera zoom, and progressive brand reveal.
-  - Plays once per browser session, respects `prefers-reduced-motion`, and includes an immediate **Skip intro** button alongside **Start Learning** so the app is never blocked.
-- **Warm Ivory & Mocha Design System**
-  - Custom stylesheet (`assets/styles.css`), custom SVG brand crest (`assets/logo.svg`), and aligned `.streamlit/config.toml` light theme palette (`#FAF7F0`, `#F0E8DA`, `#8B654A`, `#38291F`, `#71533D`, `#B68B65`).
-- **Working Authentication & Session Management**
-  - Login and Signup flows with live show/hide password toggles, Remember Me email pre-fill, Forgot Password guidance, Terms acceptance, input validation, and duplicate email prevention.
-  - Passwords hashed with salted `bcrypt` and stored in local SQLite via SQLAlchemy 2.0.
-  - Modular `LocalSQLiteAuthService` and `AuthProvider` protocol so cloud auth providers can be swapped in later without rewriting UI pages.
-  - Session-state route protection across every workspace page and clean logout.
-- **Main Dashboard & Collapsible Sidebar Navigation**
-  - Personalized time-of-day greeting, current date, live PDF count from SQLite, quick actions, 6 learning suite cards, honest empty-state guidance, and a getting-started checklist.
-  - Collapsible sidebar routing to **Home**, **My Library**, **Ask Mentora**, **Summaries**, **MCQ Practice**, **Exam Preparation**, **Revision Notes**, **Settings**, **Profile**, and **Logout**.
-- **Functional Profile & Settings**
-  - View account details, edit and persist display name, toggle notification preferences, preview the active theme palette, and log out.
+### Completed — Day 1: Foundation, Welcome Experience & Authentication
+- **Cinematic 3D Book-Opening Welcome Screen**: Pure CSS 3D hardcover book animation on warm ivory (`#FAF7F0`), sequential page turns, warm golden glow, floating dust particles, `prefers-reduced-motion` support, and accessible **Skip intro** / **Start Learning** controls.
+- **Warm Ivory & Mocha Design System**: Custom stylesheet (`assets/styles.css`), custom SVG emblem (`assets/logo.svg`), and aligned `.streamlit/config.toml` light palette.
+- **Authentication & Session Protection**: Login and Signup with salted `bcrypt` hashing in SQLite (`SQLAlchemy 2.0`), duplicate email prevention, show/hide password toggles, Remember Me, Forgot Password guidance, and session-guarded navigation.
+- **Dashboard, Sidebar, Profile & Settings**: Personalized greeting, real library metrics, collapsible sidebar routing, and functional profile/notification updates.
 
-> **Note:** AI-powered PDF upload, RAG Q&A, summaries, MCQs, exam preparation, and revision note generation are scheduled for Days 2–5 and currently display structured preview states rather than simulated AI outputs.
+### Completed — Day 2: Smart PDF Processing, Document Intelligence & RAG Infrastructure
+- **PDF Validation & Extraction (`services/pdf_processor.py`)**:
+  - Validates genuine `%PDF-` file signatures, file sizes (configurable `MAX_UPLOAD_SIZE_MB`, default `25 MB`), corrupted files, empty PDFs, password-protected PDFs, and image-only/scanned PDFs (reporting clearly that OCR is not yet available).
+  - Uses **PyMuPDF (`fitz`)** to extract cleaned text **page by page**, preserving exact 1-indexed page numbers, paragraph boundaries, and mathematical expressions.
+  - Prevents duplicate per-user uploads via SHA-256 content hashing.
+- **Intelligent Page-Aware Chunking (`services/text_splitter.py`)**:
+  - Uses **LangChain `RecursiveCharacterTextSplitter`** (default `CHUNK_SIZE=1000`, `CHUNK_OVERLAP=150`) per page so every chunk retains `document_id`, `user_id`, `document_name`, `page_number`, `chunk_index`, and `source` metadata.
+- **Local Semantic Embeddings (`services/embedding_service.py`)**:
+  - Generates normalized 384-dimensional embeddings locally using **Hugging Face Sentence Transformers** (`sentence-transformers/all-MiniLM-L6-v2`) with `@st.cache_resource` + in-process caching and batch encoding. No external embedding API calls are required.
+- **Persistent ChromaDB Vector Storage & User Isolation (`services/vector_store.py`)**:
+  - Stores chunks, embeddings, and metadata persistently in `data/vector_store/` (`hnsw:space="cosine"`).
+  - Enforces strict `user_id` metadata filtering and SQLite ownership checks across retrieval and deletion operations so students can never view, query, or delete another user's private materials.
+- **Upgraded My Library & Document Details (`pages/library.py`, `services/document_service.py`)**:
+  - Drag-and-drop PDF upload with multi-stage progress (`Reading PDF...` → `Extracting text...` → `Creating text chunks...` → `Generating embeddings...` → `Saving document knowledge...` → `Processing complete.`).
+  - Real-time KPI cards (total documents, processed ready, pages indexed, knowledge chunks), search, status filter, sort controls, document details view with **page-numbered text previews**, and atomic deletion across ChromaDB, filesystem (`data/uploads/`), and SQLite.
+- **RAG Retrieval Foundation (`services/retrieval_service.py`)**:
+  - Exposes `retrieve_relevant_chunks(query, user_id, document_ids=None, top_k=5)` returning ranked `RetrievedChunk` matches with text, document name, page number, distance, and similarity score ready for Day 3 Gemini RAG synthesis.
+
+### Upcoming Milestones (Days 3–5)
+- **Day 3 — Ask Mentora**: Gemini-powered conversational RAG assistant using `retrieve_relevant_chunks` with page-level source citations.
+- **Day 4 — Smart Summaries & MCQ Practice**: Automated chapter summaries and interactive active-recall quizzes grounded in indexed PDFs.
+- **Day 5 — Exam Preparation & Quick Revision**: High-yield exam question sets, model answers, and concise revision sheets.
+
+---
+
+## PDF & RAG Pipeline Architecture
+
+```mermaid
+flowchart LR
+    Upload["Student PDF Upload"] --> Validate["PDF Signature, Size & Hash Check"]
+    Validate --> Extract["PyMuPDF Page-by-Page Extraction"]
+    Extract --> Split["LangChain Recursive Splitter (~1000 chars / 150 overlap)"]
+    Split --> Embed["SentenceTransformers all-MiniLM-L6-v2 (384-d)"]
+    Embed --> Chroma["Persistent ChromaDB (data/vector_store/)"]
+    Validate --> SQLite["SQLite Document Metadata (data/mentora.db)"]
+    Query["Day 3+ Natural-Language Query"] --> EmbedQ["Query Embedding"]
+    EmbedQ --> Retrieve["retrieve_relevant_chunks(query, user_id)"]
+    Chroma --> Retrieve
+    SQLite --> Retrieve
+```
 
 ---
 
 ## Technology Stack
 
-### Day 1 Active Stack
 - **Frontend & App Framework:** Python 3.10+, Streamlit, Custom CSS3 / HTML5 / SVG
-- **Database & ORM:** SQLite, SQLAlchemy 2.0
-- **Security:** `bcrypt` salted password hashing, Streamlit session-state guards
-- **Configuration & Testing:** `python-dotenv`, `pytest`
-
-### Planned AI & RAG Stack (Days 2–5)
-- **LLM & Orchestration:** Google Gemini API, LangChain, Pydantic
-- **Embeddings & Vector Store:** Hugging Face Sentence Transformers, ChromaDB
-- **PDF Processing:** PyMuPDF
+- **PDF & Text Processing:** PyMuPDF (`pymupdf`), LangChain Text Splitters (`langchain-text-splitters`)
+- **Embeddings & Vector Database:** `sentence-transformers` (`all-MiniLM-L6-v2`), `chromadb` (persistent local storage)
+- **Database & Auth Security:** SQLite, SQLAlchemy 2.0, `bcrypt`, Streamlit session-state guards
+- **Configuration & Testing:** `python-dotenv`, `pydantic`, `pytest`
 
 ---
 
-## Project Architecture & Folder Structure
-
-Mentora follows a modular layered architecture separating configuration (`core/`), authentication and storage (`auth/`), validation/formatting (`utils/`), styling (`assets/`), and routed UI modules (`pages/`).
+## Project Folder Structure
 
 ```text
 Mentora/
 │
 ├── .streamlit/
-│   └── config.toml            # Streamlit light theme & client navigation settings
-├── app.py                     # Main entrypoint, session bootstrapping, sidebar & router
-├── requirements.txt           # Day 1 dependencies (+ planned Days 2-5 stack comments)
-├── README.md
-├── .env.example               # Template environment configuration (no secrets committed)
+│   └── config.toml
+├── app.py
+├── requirements.txt
+├── .env.example
 ├── .gitignore
+├── README.md
 │
 ├── assets/
-│   ├── styles.css             # Warm ivory & mocha design system
-│   ├── animations.css         # 3D book-opening splash keyframes & reduced-motion rules
-│   ├── logo.svg               # Custom Mentora emblem
+│   ├── styles.css
+│   ├── animations.css
+│   ├── logo.svg
 │   └── images/
 │
 ├── auth/
 │   ├── __init__.py
-│   ├── authentication.py      # Modular AuthService & AuthProvider protocol
-│   ├── database.py            # SQLAlchemy engine & transactional session manager
-│   ├── models.py              # User & Document ORM models
-│   └── security.py            # Salted bcrypt hashing & verification
+│   ├── authentication.py
+│   ├── database.py
+│   ├── models.py
+│   └── security.py
 │
 ├── core/
 │   ├── __init__.py
-│   ├── config.py              # python-dotenv settings & logging setup
-│   └── session.py             # Centralized session_state keys & auth guards
+│   ├── config.py
+│   └── session.py
+│
+├── services/
+│   ├── __init__.py
+│   ├── pdf_processor.py       # PDF validation, SHA-256, PyMuPDF extraction
+│   ├── text_splitter.py       # Page-preserving LangChain chunking
+│   ├── embedding_service.py   # Cached SentenceTransformer batch embeddings
+│   ├── vector_store.py        # Persistent ChromaDB + user-isolated queries
+│   ├── document_service.py    # Ingestion, library queries, previews, deletion
+│   └── retrieval_service.py   # Semantic RAG chunk retrieval API
 │
 ├── pages/
 │   ├── __init__.py
-│   ├── auth_pages.py          # Login & Signup views
-│   ├── components.py          # Shared UI helpers & coming-soon page template
-│   ├── welcome.py             # Cinematic 3D book splash view
-│   ├── dashboard.py           # Main student dashboard
-│   ├── library.py             # Day 2 preview: Smart PDF Library
-│   ├── chat.py                # Day 3 preview: Ask Mentora
-│   ├── summaries.py           # Day 4 preview: Smart Summaries
-│   ├── mcq_practice.py        # Day 4 preview: Practice MCQs
-│   ├── exam_preparation.py    # Day 5 preview: Exam Preparation
-│   ├── revision.py            # Day 5 preview: Quick Revision Notes
-│   ├── settings.py            # Functional workspace & notification settings
-│   └── profile.py             # Functional student profile editor
+│   ├── auth_pages.py
+│   ├── components.py
+│   ├── welcome.py
+│   ├── dashboard.py
+│   ├── library.py             # Functional PDF upload, library, details & delete
+│   ├── chat.py                # Day 3 preview
+│   ├── summaries.py           # Day 4 preview
+│   ├── mcq_practice.py        # Day 4 preview
+│   ├── exam_preparation.py    # Day 5 preview
+│   ├── revision.py            # Day 5 preview
+│   ├── settings.py
+│   └── profile.py
 │
 ├── utils/
 │   ├── __init__.py
-│   ├── helpers.py             # Greetings, HTML escaping, SVG & CSS asset loaders
-│   └── validators.py          # Name, email, and password validation rules
+│   ├── helpers.py
+│   ├── logger.py
+│   └── validators.py
 │
 ├── data/
-│   └── .gitkeep               # Local SQLite database created here at runtime (gitignored)
+│   └── .gitkeep               # Runtime SQLite DB, uploads/, and vector_store/ (gitignored)
 │
 └── tests/
     ├── __init__.py
-    ├── test_authentication.py # Auth service, hashing, validation, & profile tests
-    └── test_database.py       # SQLite schema, uniqueness, & cascade tests
+    ├── test_app_flows.py
+    ├── test_authentication.py
+    ├── test_database.py
+    ├── test_pdf_processor.py
+    ├── test_text_splitter.py
+    ├── test_embeddings.py
+    ├── test_vector_store.py
+    ├── test_document_service.py
+    └── test_retrieval.py
 ```
 
 ---
 
-## Installation & Setup
+## Installation & Configuration
 
-### 1. Clone the Repository
+### 1. Clone and Set Up a Virtual Environment
 ```bash
 git clone https://github.com/VamsiKamaL07/Mentora.git
 cd Mentora
-```
-
-### 2. Create and Activate a Virtual Environment (Recommended)
-On Windows (PowerShell):
-```powershell
 python -m venv .venv
+```
+Activate on Windows (PowerShell):
+```powershell
 .\.venv\Scripts\Activate.ps1
 ```
-
-On macOS / Linux:
+Activate on macOS / Linux:
 ```bash
-python3 -m venv .venv
 source .venv/bin/activate
 ```
 
-### 3. Install Dependencies
+### 2. Install Dependencies
 ```bash
 pip install -r requirements.txt
 ```
 
-### 4. Configure Environment Variables
-Copy `.env.example` to `.env` and update any values as needed:
+### 3. Configure Environment Variables
 ```powershell
 Copy-Item .env.example .env
 ```
-Do **not** commit `.env` or database files (`data/*.db`) to version control. Both are excluded in `.gitignore`.
+Key Day 2 variables in `.env`:
+- `UPLOAD_DIR=data/uploads`
+- `VECTOR_STORE_DIR=data/vector_store`
+- `CHROMA_COLLECTION_NAME=mentora_documents`
+- `EMBEDDING_MODEL=sentence-transformers/all-MiniLM-L6-v2`
+- `CHUNK_SIZE=1000`
+- `CHUNK_OVERLAP=150`
+- `MAX_UPLOAD_SIZE_MB=25`
 
 ---
 
-## How to Run the Application
+## Running the Application & Tests
 
 ```bash
+# Start Mentora
 streamlit run app.py
-```
-Then open the local URL printed by Streamlit (typically `http://localhost:8501`) in your browser.
 
-### Run Automated Tests
-```bash
+# Run all unit, integration, and Streamlit UI tests
 pytest -v
 ```
-
----
-
-## Authentication Architecture (Day 1 MVP)
-
-- **Local Persistence:** User accounts and profile preferences are stored in a local SQLite database (`data/mentora.db` by default).
-- **Password Security:** Plaintext passwords are never stored. Every password is validated and hashed using salted `bcrypt` (`auth/security.py`) before persistence.
-- **Session Protection:** Authenticated routes require both `is_authenticated` and a valid `user_id` inside `st.session_state`. Streamlit's automatic `pages/` sidebar menu is disabled in `.streamlit/config.toml` (`showSidebarNavigation = false`) so unauthenticated visitors cannot bypass the login gate.
-- **Scope Note:** This SQLite + Streamlit session implementation is intended as a local MVP foundation and is designed around a clean `AuthProvider` contract so a production identity provider can be integrated later.
-
----
-
-## Upcoming Development Milestones
-
-- **Day 2:** PDF upload, PyMuPDF text extraction, chunking pipeline, and ChromaDB vector indexing inside **My Library**.
-- **Day 3:** RAG-powered conversational Q&A with page citations in **Ask Mentora**.
-- **Day 4:** Structured **Smart Summaries** and interactive **MCQ Practice** generation.
-- **Day 5:** **Exam Preparation** question sets, **Quick Revision Notes**, and final polish.
 
 ---
 

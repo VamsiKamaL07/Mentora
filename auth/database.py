@@ -6,7 +6,7 @@ import logging
 from contextlib import contextmanager
 from typing import Iterator
 
-from sqlalchemy import create_engine, event
+from sqlalchemy import create_engine, event, text
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -47,9 +47,62 @@ class DatabaseManager:
             class_=Session,
         )
 
+    def _migrate_sqlite_documents_table(self) -> None:
+        """Safely upgrade a Day 1 SQLite documents table to the Day 2 schema."""
+        if not self.database_url.startswith("sqlite"):
+            return
+
+        expected_columns: dict[str, str] = {
+            "original_filename": "VARCHAR(255) NOT NULL DEFAULT ''",
+            "stored_filename": "VARCHAR(255) NOT NULL DEFAULT ''",
+            "file_hash": "VARCHAR(64) NOT NULL DEFAULT ''",
+            "file_size": "INTEGER NOT NULL DEFAULT 0",
+            "extracted_character_count": "INTEGER NOT NULL DEFAULT 0",
+            "chunk_count": "INTEGER NOT NULL DEFAULT 0",
+            "processing_status": "VARCHAR(40) NOT NULL DEFAULT 'ready'",
+            "error_message": "VARCHAR(500)",
+            "updated_at": "DATETIME",
+        }
+
+        with self.engine.begin() as conn:
+            rows = conn.execute(text("PRAGMA table_info(documents)")).fetchall()
+            existing_cols = {row[1] for row in rows}
+            if not existing_cols:
+                return
+
+            for col_name, col_def in expected_columns.items():
+                if col_name not in existing_cols:
+                    conn.execute(
+                        text(f"ALTER TABLE documents ADD COLUMN {col_name} {col_def}")
+                    )
+                    logger.info("Migrated SQLite documents table: added %s", col_name)
+
+            if "filename" in existing_cols and "original_filename" in expected_columns:
+                conn.execute(
+                    text(
+                        "UPDATE documents SET original_filename = filename "
+                        "WHERE original_filename = ''"
+                    )
+                )
+            if "file_size_bytes" in existing_cols:
+                conn.execute(
+                    text(
+                        "UPDATE documents SET file_size = file_size_bytes "
+                        "WHERE file_size = 0"
+                    )
+                )
+            if "status" in existing_cols:
+                conn.execute(
+                    text(
+                        "UPDATE documents SET processing_status = status "
+                        "WHERE processing_status = 'ready' AND status IS NOT NULL"
+                    )
+                )
+
     def init_db(self) -> None:
-        """Create all tables if they do not yet exist."""
+        """Create all tables if missing and apply additive SQLite migrations."""
         Base.metadata.create_all(bind=self.engine)
+        self._migrate_sqlite_documents_table()
         logger.debug("Database schema verified at %s", self.database_url)
 
     @contextmanager

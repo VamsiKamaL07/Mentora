@@ -25,6 +25,8 @@ class SessionKeys:
     REMEMBER_ME = "remember_me"
     REMEMBERED_EMAIL = "remembered_email"
     FORGOT_PASSWORD_NOTICE = "forgot_password_notice"
+    SELECTED_DOCUMENT_ID = "selected_document_id"
+    CONFIRM_DELETE_DOC_ID = "confirm_delete_doc_id"
 
 
 VALID_PAGES = (
@@ -55,6 +57,8 @@ def init_session_state() -> None:
         SessionKeys.REMEMBER_ME: False,
         SessionKeys.REMEMBERED_EMAIL: "",
         SessionKeys.FORGOT_PASSWORD_NOTICE: False,
+        SessionKeys.SELECTED_DOCUMENT_ID: None,
+        SessionKeys.CONFIRM_DELETE_DOC_ID: None,
     }
     for key, default_value in defaults.items():
         if key not in st.session_state:
@@ -74,6 +78,8 @@ def login_user_session(user: UserDTO, remember_me: bool = False) -> None:
     st.session_state[SessionKeys.REMEMBER_ME] = remember_me
     st.session_state[SessionKeys.REMEMBERED_EMAIL] = user.email if remember_me else ""
     st.session_state[SessionKeys.FORGOT_PASSWORD_NOTICE] = False
+    st.session_state[SessionKeys.SELECTED_DOCUMENT_ID] = None
+    st.session_state[SessionKeys.CONFIRM_DELETE_DOC_ID] = None
 
 
 def logout_user_session() -> None:
@@ -93,6 +99,8 @@ def logout_user_session() -> None:
     st.session_state[SessionKeys.REMEMBER_ME] = remember_me
     st.session_state[SessionKeys.REMEMBERED_EMAIL] = remembered_email
     st.session_state[SessionKeys.FORGOT_PASSWORD_NOTICE] = False
+    st.session_state[SessionKeys.SELECTED_DOCUMENT_ID] = None
+    st.session_state[SessionKeys.CONFIRM_DELETE_DOC_ID] = None
 
 
 def is_user_authenticated() -> bool:

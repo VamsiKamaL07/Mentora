@@ -72,3 +72,20 @@ def inject_css(css_path: Path) -> None:
     css = load_text_asset(css_path)
     if css:
         st.markdown(f"<style>{css}</style>", unsafe_allow_html=True)
+
+
+def format_file_size(num_bytes: int) -> str:
+    """Format byte counts into human-readable file sizes."""
+    size = max(0, int(num_bytes or 0))
+    if size < 1024:
+        return f"{size} B"
+    if size < 1024 * 1024:
+        return f"{size / 1024:.1f} KB"
+    return f"{size / (1024 * 1024):.2f} MB"
+
+
+def format_timestamp(dt: datetime | None) -> str:
+    """Format UTC or local datetime concisely for library cards."""
+    if dt is None:
+        return "Just now"
+    return dt.strftime("%b %d, %Y • %I:%M %p")

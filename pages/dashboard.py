@@ -37,7 +37,7 @@ FEATURE_CARDS: tuple[FeatureCardSpec, ...] = (
         description="Upload, organize, and manage your academic textbooks, lecture slides, and research papers.",
         icon="📚",
         route="library",
-        status_label="Day 2 • Ready",
+        status_label="Active • Day 2",
         button_label="Open Library",
         is_active_day1=True,
     ),
@@ -200,18 +200,39 @@ def render() -> None:
     <div class="mentora-empty-icon">📄</div>
     <h3 class="mentora-empty-title">No study documents yet</h3>
     <p class="mentora-empty-copy">
-        Your library is clean and ready. Once PDF ingestion is enabled in Day 2,
-        your recently opened textbooks, lecture notes, and papers will appear here for one-click access.
+        Your library is ready! Upload your first PDF textbook, lecture slide deck, or paper
+        in <strong>My Library</strong> to extract and index its knowledge.
     </p>
 </div>
 """,
                 unsafe_allow_html=True,
             )
+            st.write("")
+            if st.button(
+                "Upload Your First PDF →",
+                key="dash_empty_goto_library",
+                type="primary",
+            ):
+                set_current_page("library")
+                st.rerun()
         else:
             for doc in recent_docs:
                 with st.container(border=True):
-                    st.markdown(f"**{doc.title}**")
-                    st.caption(f"{doc.filename} • {doc.page_count} pages")
+                    c1, c2 = st.columns([3.2, 1.1])
+                    with c1:
+                        st.markdown(f"**📄 {doc.filename}**")
+                        st.caption(
+                            f"{doc.page_count} pages • {doc.chunk_count} chunks • {doc.processing_status.title()}"
+                        )
+                    with c2:
+                        if st.button(
+                            "Open",
+                            key=f"dash_open_doc_{doc.id}",
+                            use_container_width=True,
+                        ):
+                            st.session_state[SessionKeys.SELECTED_DOCUMENT_ID] = doc.id
+                            set_current_page("library")
+                            st.rerun()
 
     # Study Activity Overview & Getting Started Guidance
     with right_col:
@@ -233,7 +254,7 @@ def render() -> None:
 </div>
 <div class="mentora-info-row">
     <span class="mentora-info-label">Current Release</span>
-    <span class="mentora-info-value">Day 1 Foundation</span>
+    <span class="mentora-info-value">Day 2 • PDF &amp; RAG</span>
 </div>
 """,
                 unsafe_allow_html=True,
@@ -249,11 +270,11 @@ def render() -> None:
     </div>
     <div class="mentora-step-item">
         <span class="mentora-step-num">2</span>
-        <span class="mentora-step-text">Gather your course PDFs (textbooks, slides, or syllabus notes) for <strong>Day 2 Library Upload</strong>.</span>
+        <span class="mentora-step-text">Upload your course PDFs in <strong>My Library</strong> to extract text and index semantic chunks.</span>
     </div>
     <div class="mentora-step-item">
         <span class="mentora-step-num">3</span>
-        <span class="mentora-step-text">Preview <strong>Ask Mentora</strong>, <strong>Summaries</strong>, and <strong>MCQ Practice</strong> from the sidebar.</span>
+        <span class="mentora-step-text">Preview <strong>Ask Mentora</strong> (Day 3) where indexed documents power citation-backed Q&amp;A.</span>
     </div>
 </div>
 """,

@@ -13,6 +13,15 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
 
 
+def _resolve_project_path(raw_path: str) -> Path:
+    """Resolve relative paths against the repository root directory."""
+    candidate = Path(raw_path)
+    if not candidate.is_absolute():
+        candidate = (BASE_DIR / candidate).resolve()
+    candidate.mkdir(parents=True, exist_ok=True)
+    return candidate
+
+
 def _resolve_database_url(raw_url: str) -> str:
     """Resolve relative SQLite paths against the repository root directory."""
     prefix = "sqlite:///"
@@ -39,12 +48,29 @@ class Settings:
     base_dir: Path = BASE_DIR
     data_dir: Path = BASE_DIR / "data"
     assets_dir: Path = BASE_DIR / "assets"
+    uploads_dir: Path = _resolve_project_path(
+        os.getenv("UPLOAD_DIR", "data/uploads")
+    )
+    vector_store_dir: Path = _resolve_project_path(
+        os.getenv("VECTOR_STORE_DIR", "data/vector_store")
+    )
 
     database_url: str = _resolve_database_url(
         os.getenv("DATABASE_URL", "sqlite:///data/mentora.db")
     )
     min_password_length: int = int(os.getenv("MIN_PASSWORD_LENGTH", "8"))
     bcrypt_rounds: int = int(os.getenv("BCRYPT_ROUNDS", "12"))
+
+    # Day 2 — PDF Processing & RAG Infrastructure
+    chroma_collection_name: str = os.getenv(
+        "CHROMA_COLLECTION_NAME", "mentora_documents"
+    )
+    embedding_model_name: str = os.getenv(
+        "EMBEDDING_MODEL", "sentence-transformers/all-MiniLM-L6-v2"
+    )
+    chunk_size: int = int(os.getenv("CHUNK_SIZE", "1000"))
+    chunk_overlap: int = int(os.getenv("CHUNK_OVERLAP", "150"))
+    max_upload_size_mb: int = int(os.getenv("MAX_UPLOAD_SIZE_MB", "25"))
 
     github_repo_url: str = "https://github.com/VamsiKamaL07/Mentora"
 
@@ -61,6 +87,11 @@ class Settings:
             "highlight": "#EDE1D1",
         }
     )
+
+    @property
+    def max_upload_size_bytes(self) -> int:
+        """Return maximum allowed PDF upload size in bytes."""
+        return self.max_upload_size_mb * 1024 * 1024
 
 
 settings = Settings()
