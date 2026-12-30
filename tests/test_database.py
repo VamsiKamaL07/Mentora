@@ -191,3 +191,33 @@ def test_day1_documents_table_migrates_cleanly(tmp_path: Path) -> None:
     assert "file_hash" in cols
     assert "chunk_count" in cols
     assert "processing_status" in cols
+    assert "filename" not in cols
+
+    hashed = hash_password("StudyPass123", rounds=4)
+    with manager.session_scope() as session:
+        user = User(
+            full_name="Vamsi Kamal",
+            email="vamsi@example.edu",
+            password_hash=hashed,
+        )
+        session.add(user)
+        session.flush()
+        session.add(
+            Document(
+                user_id=user.id,
+                title="Pneumonia Paper",
+                original_filename="Pneumonia paper final.pdf",
+                stored_filename="u1_pneumonia.pdf",
+                file_hash="deadbeef1234",
+                file_size=1980000,
+                page_count=12,
+                extracted_character_count=24000,
+                chunk_count=18,
+                processing_status="ready",
+            )
+        )
+
+    with manager.session_scope() as session:
+        docs = session.scalars(select(Document)).all()
+        assert len(docs) == 1
+        assert docs[0].original_filename == "Pneumonia paper final.pdf"

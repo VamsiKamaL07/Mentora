@@ -285,12 +285,20 @@ class DocumentService:
                 ),
                 document=dto,
             )
-        except IntegrityError:
+        except IntegrityError as exc:
             self._cleanup_failed_ingestion(user_id, created_doc_id, stored_path)
+            err_detail = str(exc).lower()
+            if "unique" in err_detail or "uq_user_document_hash" in err_detail or "file_hash" in err_detail:
+                return IngestionResult(
+                    False,
+                    "This document already exists in your library.",
+                    error_code="duplicate_document",
+                )
+            logger.exception("Unexpected IntegrityError during PDF ingestion: %s", exc)
             return IngestionResult(
                 False,
-                "This document already exists in your library.",
-                error_code="duplicate_document",
+                "Unable to save document metadata due to a database error. Please try again.",
+                error_code="database_error",
             )
         except PDFProcessingError as exc:
             self._cleanup_failed_ingestion(user_id, created_doc_id, stored_path)

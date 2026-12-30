@@ -6,11 +6,11 @@ import logging
 from contextlib import contextmanager
 from typing import Iterator
 
-from sqlalchemy import create_engine, event, text
+from sqlalchemy import create_engine, event, inspect, text
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session, sessionmaker
 
-from auth.models import Base
+from auth.models import Base, Document
 from core.config import settings
 
 logger = logging.getLogger("mentora.database")
@@ -69,52 +69,103 @@ class DatabaseManager:
         if not self.database_url.startswith("sqlite"):
             return
 
-        expected_columns: dict[str, str] = {
-            "original_filename": "VARCHAR(255) NOT NULL DEFAULT ''",
-            "stored_filename": "VARCHAR(255) NOT NULL DEFAULT ''",
-            "file_hash": "VARCHAR(64) NOT NULL DEFAULT ''",
-            "file_size": "INTEGER NOT NULL DEFAULT 0",
-            "extracted_character_count": "INTEGER NOT NULL DEFAULT 0",
-            "chunk_count": "INTEGER NOT NULL DEFAULT 0",
-            "processing_status": "VARCHAR(40) NOT NULL DEFAULT 'ready'",
-            "error_message": "VARCHAR(500)",
-            "updated_at": "DATETIME",
-        }
-
         with self.engine.begin() as conn:
             rows = conn.execute(text("PRAGMA table_info(documents)")).fetchall()
             existing_cols = {row[1] for row in rows}
             if not existing_cols:
                 return
 
-            for col_name, col_def in expected_columns.items():
-                if col_name not in existing_cols:
-                    conn.execute(
-                        text(f"ALTER TABLE documents ADD COLUMN {col_name} {col_def}")
-                    )
-                    logger.info("Migrated SQLite documents table: added %s", col_name)
+            legacy_cols = {"filename", "file_size_bytes", "status"}
+            has_legacy_cols = bool(existing_cols & legacy_cols)
+            constraints = {
+                uc["name"]
+                for uc in inspect(conn).get_unique_constraints("documents")
+                if uc.get("name")
+            }
+            needs_rebuild = has_legacy_cols or "uq_user_document_hash" not in constraints
 
-            if "filename" in existing_cols and "original_filename" in expected_columns:
-                conn.execute(
-                    text(
-                        "UPDATE documents SET original_filename = filename "
-                        "WHERE original_filename = ''"
-                    )
+            if not needs_rebuild:
+                return
+
+            filename_expr = (
+                "COALESCE(NULLIF(original_filename, ''), filename, '')"
+                if "original_filename" in existing_cols and "filename" in existing_cols
+                else (
+                    "COALESCE(original_filename, '')"
+                    if "original_filename" in existing_cols
+                    else ("COALESCE(filename, '')" if "filename" in existing_cols else "''")
                 )
-            if "file_size_bytes" in existing_cols:
-                conn.execute(
-                    text(
-                        "UPDATE documents SET file_size = file_size_bytes "
-                        "WHERE file_size = 0"
-                    )
+            )
+            stored_expr = (
+                "COALESCE(stored_filename, '')"
+                if "stored_filename" in existing_cols
+                else "''"
+            )
+            hash_expr = (
+                "COALESCE(file_hash, '')"
+                if "file_hash" in existing_cols
+                else "''"
+            )
+            size_expr = (
+                "CASE WHEN COALESCE(file_size, 0) > 0 THEN file_size ELSE COALESCE(file_size_bytes, 0) END"
+                if "file_size" in existing_cols and "file_size_bytes" in existing_cols
+                else (
+                    "COALESCE(file_size, 0)"
+                    if "file_size" in existing_cols
+                    else ("COALESCE(file_size_bytes, 0)" if "file_size_bytes" in existing_cols else "0")
                 )
-            if "status" in existing_cols:
-                conn.execute(
-                    text(
-                        "UPDATE documents SET processing_status = status "
-                        "WHERE processing_status = 'ready' AND status IS NOT NULL"
-                    )
+            )
+            chars_expr = (
+                "COALESCE(extracted_character_count, 0)"
+                if "extracted_character_count" in existing_cols
+                else "0"
+            )
+            chunks_expr = (
+                "COALESCE(chunk_count, 0)" if "chunk_count" in existing_cols else "0"
+            )
+            status_expr = (
+                "COALESCE(NULLIF(processing_status, ''), status, 'ready')"
+                if "processing_status" in existing_cols and "status" in existing_cols
+                else (
+                    "COALESCE(NULLIF(processing_status, ''), 'ready')"
+                    if "processing_status" in existing_cols
+                    else ("COALESCE(NULLIF(status, ''), 'ready')" if "status" in existing_cols else "'ready'")
                 )
+            )
+            error_expr = "error_message" if "error_message" in existing_cols else "NULL"
+            updated_expr = (
+                "COALESCE(updated_at, created_at)"
+                if "updated_at" in existing_cols
+                else "created_at"
+            )
+            viewed_expr = (
+                "last_viewed_at" if "last_viewed_at" in existing_cols else "NULL"
+            )
+
+            conn.execute(text("DROP INDEX IF EXISTS ix_documents_user_id"))
+            conn.execute(text("DROP INDEX IF EXISTS ix_documents_file_hash"))
+            conn.execute(text("ALTER TABLE documents RENAME TO _documents_legacy"))
+            Document.__table__.create(bind=conn)
+            conn.execute(
+                text(
+                    f"""
+                    INSERT INTO documents (
+                        id, user_id, title, original_filename, stored_filename,
+                        file_hash, file_size, page_count, extracted_character_count,
+                        chunk_count, processing_status, error_message,
+                        created_at, updated_at, last_viewed_at
+                    )
+                    SELECT
+                        id, user_id, title, {filename_expr}, {stored_expr},
+                        {hash_expr}, {size_expr}, COALESCE(page_count, 0), {chars_expr},
+                        {chunks_expr}, {status_expr}, {error_expr},
+                        created_at, {updated_expr}, {viewed_expr}
+                    FROM _documents_legacy
+                    """
+                )
+            )
+            conn.execute(text("DROP TABLE _documents_legacy"))
+            logger.info("Rebuilt legacy SQLite documents table to Day 2 schema.")
 
     def init_db(self) -> None:
         """Create all tables if missing and apply additive SQLite migrations."""
