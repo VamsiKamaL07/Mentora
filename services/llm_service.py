@@ -80,10 +80,21 @@ class LLMService:
         return bool(key)
 
     def _resolve_api_key(self, *, raise_if_missing: bool = True) -> str:
+        session_key = ""
+        if self._explicit_api_key is None:
+            try:
+                import streamlit as st
+
+                session_key = str(
+                    st.session_state.get("session_gemini_api_key", "") or ""
+                ).strip()
+            except Exception:
+                session_key = ""
+
         key = (
             self._explicit_api_key
             if self._explicit_api_key is not None
-            else settings.gemini_api_key
+            else (session_key or settings.gemini_api_key)
         ).strip()
         if not key or key.lower().startswith("your_"):
             if raise_if_missing:

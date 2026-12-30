@@ -50,28 +50,25 @@ def _handle_question(
 
 
 def _render_message(msg: ChatMessageDTO) -> None:
-    """Render a styled user or assistant chat bubble with expandable citations."""
+    """Render a styled user or assistant chat card with formatted Markdown and citations."""
     is_user = msg.role == "user"
-    bubble_cls = (
-        "mentora-chat-bubble mentora-chat-bubble--user"
-        if is_user
-        else "mentora-chat-bubble mentora-chat-bubble--assistant"
-    )
-    speaker = "You" if is_user else "Mentora AI"
-    badge = msg.chat_mode.value if not is_user else "Question"
+    speaker = "👤 You" if is_user else "📖 Mentora AI"
+    badge = "Question" if is_user else msg.chat_mode.value
 
-    st.markdown(
-        f"""
-<div class="{bubble_cls}">
-    <div class="mentora-chat-meta">
-        <span>{"👤 " if is_user else "📖 "}{escape_html(speaker)}</span>
-        <span>{escape_html(badge)}</span>
-    </div>
-    <div class="mentora-chat-body">{escape_html(msg.content).replace(chr(10), "<br/>")}</div>
+    with st.container(border=True):
+        st.markdown(
+            f"""
+<div class="mentora-chat-meta" style="margin-bottom:0.3rem;">
+    <span>{escape_html(speaker)}</span>
+    <span>{escape_html(badge)}</span>
 </div>
 """,
-        unsafe_allow_html=True,
-    )
+            unsafe_allow_html=True,
+        )
+        if is_user:
+            st.markdown(escape_html(msg.content))
+        else:
+            st.markdown(msg.content)
 
     if not is_user:
         if msg.citations:

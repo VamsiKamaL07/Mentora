@@ -123,6 +123,50 @@ def render() -> None:
 
         st.write("")
         with st.container(border=True):
+            st.markdown("### AI Service Configuration")
+            st.caption(
+                "Enter a Gemini API key for your current browser session (kept in memory only), "
+                "or set GEMINI_API_KEY in your local .env file."
+            )
+            has_env_key = bool(settings.gemini_api_key) and not settings.gemini_api_key.lower().startswith("your_")
+            has_session_key = bool(st.session_state.get(SessionKeys.SESSION_GEMINI_API_KEY, "").strip())
+            if has_env_key or has_session_key:
+                st.success("Gemini AI is configured and active.")
+            else:
+                st.info("No Gemini API key detected yet.")
+
+            entered_key = st.text_input(
+                "Gemini API Key (Session Only)",
+                type="password",
+                placeholder="Paste your Gemini API key...",
+                key="settings_session_gemini_key_input",
+            )
+            k1, k2 = st.columns(2)
+            with k1:
+                if st.button(
+                    "Activate Key",
+                    key="settings_activate_gemini_key_btn",
+                    type="primary",
+                    use_container_width=True,
+                ):
+                    cleaned_key = entered_key.strip()
+                    if not cleaned_key:
+                        st.error("Please enter a valid Gemini API key.")
+                    else:
+                        st.session_state[SessionKeys.SESSION_GEMINI_API_KEY] = cleaned_key
+                        st.rerun()
+            with k2:
+                if st.button(
+                    "Clear Key",
+                    key="settings_clear_gemini_key_btn",
+                    use_container_width=True,
+                    disabled=not has_session_key,
+                ):
+                    st.session_state.pop(SessionKeys.SESSION_GEMINI_API_KEY, None)
+                    st.rerun()
+
+        st.write("")
+        with st.container(border=True):
             st.markdown("### Session & Security")
             st.caption(
                 "Your credentials are stored in a local SQLite database using salted bcrypt hashing."

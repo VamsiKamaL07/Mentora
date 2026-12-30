@@ -31,6 +31,7 @@ class SessionKeys:
     CHAT_MODE = "chat_mode"
     CHAT_SELECTED_DOC_IDS = "chat_selected_doc_ids"
     CHAT_SCOPE_MODE = "chat_scope_mode"
+    SESSION_GEMINI_API_KEY = "session_gemini_api_key"
 
 
 VALID_PAGES = (
@@ -94,6 +95,7 @@ def login_user_session(user: UserDTO, remember_me: bool = False) -> None:
     st.session_state[SessionKeys.CHAT_MODE] = "Learn Mode"
     st.session_state[SessionKeys.CHAT_SELECTED_DOC_IDS] = []
     st.session_state[SessionKeys.CHAT_SCOPE_MODE] = "all"
+    st.session_state.pop(SessionKeys.SESSION_GEMINI_API_KEY, None)
 
 
 def logout_user_session() -> None:
@@ -117,6 +119,7 @@ def logout_user_session() -> None:
     st.session_state[SessionKeys.CONFIRM_DELETE_DOC_ID] = None
     st.session_state[SessionKeys.CHAT_SELECTED_DOC_IDS] = []
     st.session_state[SessionKeys.CHAT_SCOPE_MODE] = "all"
+    st.session_state.pop(SessionKeys.SESSION_GEMINI_API_KEY, None)
 
 
 def is_user_authenticated() -> bool:

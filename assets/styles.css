@@ -46,6 +46,10 @@ body,
     display: none;
 }
 
+[data-testid="stHeaderActionElements"] {
+    display: none !important;
+}
+
 .block-container {
     padding-top: 2rem;
     padding-bottom: 2.5rem;

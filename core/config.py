@@ -73,7 +73,7 @@ class Settings:
     max_upload_size_mb: int = int(os.getenv("MAX_UPLOAD_SIZE_MB", "25"))
 
     # Day 3 & Day 4 — Gemini AI & RAG Generation
-    gemini_model: str = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+    gemini_model: str = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
     rag_top_k: int = int(os.getenv("RAG_TOP_K", "5"))
     rag_min_similarity: float = float(os.getenv("RAG_MIN_SIMILARITY", "0.18"))
     chat_history_limit: int = int(os.getenv("CHAT_HISTORY_LIMIT", "8"))
@@ -103,9 +103,16 @@ class Settings:
 
     @property
     def gemini_api_key(self) -> str:
-        """Read GEMINI_API_KEY dynamically from environment without caching secrets."""
-        load_dotenv(BASE_DIR / ".env", override=False)
-        return os.getenv("GEMINI_API_KEY", "").strip()
+        """Read GEMINI_API_KEY dynamically from env or .env without caching secrets."""
+        env_key = os.getenv("GEMINI_API_KEY", "").strip()
+        if env_key:
+            return env_key
+        env_file = BASE_DIR / ".env"
+        if env_file.is_file():
+            from dotenv import dotenv_values
+
+            return str(dotenv_values(env_file).get("GEMINI_API_KEY", "") or "").strip()
+        return ""
 
 
 settings = Settings()
