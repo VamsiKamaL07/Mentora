@@ -145,8 +145,8 @@ def render_ai_study_header(kicker: str, title: str, subtitle: str) -> bool:
     configured = llm_service.is_configured()
     if not configured:
         st.warning(
-            "Gemini API key is not configured yet. Add `GEMINI_API_KEY` to your `.env` file "
-            "to generate AI study content."
+            "AI services are not configured yet. Please contact the application "
+            "administrator (or add `GEMINI_API_KEY` to your `.env` file to generate AI study content)."
         )
     return configured
 

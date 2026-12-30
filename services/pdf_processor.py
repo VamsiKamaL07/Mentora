@@ -108,7 +108,7 @@ def validate_pdf_bytes(
     header_window = file_bytes[:1024].lstrip()
     if PDF_MAGIC not in header_window:
         raise PDFProcessingError(
-            "Invalid file format. Only genuine PDF documents are accepted.",
+            "This document could not be processed. Please upload a valid PDF file.",
             error_code="invalid_pdf_signature",
         )
 
@@ -127,7 +127,7 @@ def extract_pdf_pages(
     except Exception as exc:
         logger.warning("Failed to open PDF %s: %s", safe_name, exc)
         raise PDFProcessingError(
-            "This PDF appears corrupted or unreadable. Please try exporting or repairing it.",
+            "This document could not be processed. Please upload a valid PDF file.",
             error_code="corrupted_pdf",
         ) from exc
 

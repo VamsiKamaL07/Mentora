@@ -401,10 +401,10 @@ def render() -> None:
             """
 <div class="mentora-empty-state">
     <div class="mentora-empty-icon">📚</div>
-    <h3 class="mentora-empty-title">Your learning library is waiting.</h3>
+    <h3 class="mentora-empty-title">Your library is empty. Upload your first study material to get started.</h3>
     <p class="mentora-empty-copy">
-        Upload your first study material above and let Mentora extract, chunk, and index it
-        for intelligent study assistance.
+        Your learning library is waiting. Drop a PDF textbook, lecture slide deck, or study notes above
+        and let Mentora extract, chunk, and index it for intelligent study assistance.
     </p>
 </div>
 """,

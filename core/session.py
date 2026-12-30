@@ -21,6 +21,7 @@ class SessionKeys:
     USER_EMAIL = "user_email"
     NOTIFICATIONS_ENABLED = "notifications_enabled"
     STUDY_REMINDERS_ENABLED = "study_reminders_enabled"
+    ONBOARDING_DISMISSED = "onboarding_dismissed"
     CURRENT_PAGE = "current_page"
     REMEMBER_ME = "remember_me"
     REMEMBERED_EMAIL = "remembered_email"
@@ -58,6 +59,7 @@ def init_session_state() -> None:
         SessionKeys.USER_EMAIL: "",
         SessionKeys.NOTIFICATIONS_ENABLED: True,
         SessionKeys.STUDY_REMINDERS_ENABLED: True,
+        SessionKeys.ONBOARDING_DISMISSED: False,
         SessionKeys.CURRENT_PAGE: "home",
         SessionKeys.REMEMBER_ME: False,
         SessionKeys.REMEMBERED_EMAIL: "",
@@ -82,6 +84,7 @@ def login_user_session(user: UserDTO, remember_me: bool = False) -> None:
     st.session_state[SessionKeys.USER_EMAIL] = user.email
     st.session_state[SessionKeys.NOTIFICATIONS_ENABLED] = user.notifications_enabled
     st.session_state[SessionKeys.STUDY_REMINDERS_ENABLED] = user.study_reminders_enabled
+    st.session_state[SessionKeys.ONBOARDING_DISMISSED] = user.onboarding_dismissed
     st.session_state[SessionKeys.CURRENT_PAGE] = "home"
     st.session_state[SessionKeys.REMEMBER_ME] = remember_me
     st.session_state[SessionKeys.REMEMBERED_EMAIL] = user.email if remember_me else ""

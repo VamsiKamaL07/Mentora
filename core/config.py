@@ -75,8 +75,10 @@ class Settings:
     # Day 3 & Day 4 — Gemini AI & RAG Generation
     gemini_model: str = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
     rag_top_k: int = int(os.getenv("RAG_TOP_K", "5"))
+    rag_min_similarity: float = float(os.getenv("RAG_MIN_SIMILARITY", "0.18"))
     chat_history_limit: int = int(os.getenv("CHAT_HISTORY_LIMIT", "8"))
     max_context_chars: int = int(os.getenv("MAX_CONTEXT_CHARS", "12000"))
+    llm_timeout_ms: int = int(os.getenv("LLM_TIMEOUT_MS", "45000"))
 
     github_repo_url: str = "https://github.com/VamsiKamaL07/Mentora"
 

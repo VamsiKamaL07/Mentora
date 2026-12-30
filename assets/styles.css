@@ -490,6 +490,7 @@ p, span, label, div {
     background: #FAF7F0;
     border: 1px solid var(--mentora-border);
     border-radius: 12px;
+    min-width: 0;
 }
 
 .mentora-step-num {
@@ -511,6 +512,9 @@ p, span, label, div {
     font-size: 0.86rem;
     color: var(--mentora-chocolate);
     line-height: 1.45;
+    overflow-wrap: break-word;
+    word-break: normal;
+    min-width: 0;
 }
 
 /* Coming-Soon Module Page */
@@ -804,4 +808,31 @@ p, span, label, div {
     font-weight: 700;
     color: var(--mentora-chocolate);
     line-height: 1.35;
+}
+
+@media (max-width: 1024px) {
+    .mentora-chat-bubble--user {
+        margin-left: 1.5rem;
+    }
+
+    .mentora-chat-bubble--assistant {
+        margin-right: 1rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .mentora-chat-bubble--user,
+    .mentora-chat-bubble--assistant {
+        margin-left: 0;
+        margin-right: 0;
+    }
+
+    .mentora-flashcard {
+        padding: 1.5rem 1.1rem;
+        min-height: 170px;
+    }
+
+    .mentora-flashcard-text {
+        font-size: 1.28rem;
+    }
 }

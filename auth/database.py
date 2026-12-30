@@ -47,6 +47,23 @@ class DatabaseManager:
             class_=Session,
         )
 
+    def _migrate_sqlite_users_table(self) -> None:
+        """Safely add Day 5 user preference columns to an existing SQLite users table."""
+        if not self.database_url.startswith("sqlite"):
+            return
+
+        with self.engine.begin() as conn:
+            rows = conn.execute(text("PRAGMA table_info(users)")).fetchall()
+            existing_cols = {row[1] for row in rows}
+            if existing_cols and "onboarding_dismissed" not in existing_cols:
+                conn.execute(
+                    text(
+                        "ALTER TABLE users ADD COLUMN onboarding_dismissed "
+                        "BOOLEAN NOT NULL DEFAULT 0"
+                    )
+                )
+                logger.info("Migrated SQLite users table: added onboarding_dismissed")
+
     def _migrate_sqlite_documents_table(self) -> None:
         """Safely upgrade a Day 1 SQLite documents table to the Day 2 schema."""
         if not self.database_url.startswith("sqlite"):
@@ -102,6 +119,7 @@ class DatabaseManager:
     def init_db(self) -> None:
         """Create all tables if missing and apply additive SQLite migrations."""
         Base.metadata.create_all(bind=self.engine)
+        self._migrate_sqlite_users_table()
         self._migrate_sqlite_documents_table()
         logger.debug("Database schema verified at %s", self.database_url)
 

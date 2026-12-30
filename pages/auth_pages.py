@@ -44,7 +44,7 @@ def _render_login_view() -> None:
             key="login_password_input",
         )
 
-        opt_col1, opt_col2 = st.columns([1.15, 1.0])
+        opt_col1, opt_col2 = st.columns([1.0, 1.2])
         with opt_col1:
             remember_me = st.checkbox(
                 "Remember me",
@@ -81,7 +81,7 @@ def _render_login_view() -> None:
                 st.error(result.message)
 
     st.write("")
-    switch_col1, switch_col2 = st.columns([1.3, 1.0])
+    switch_col1, switch_col2 = st.columns([1.05, 1.25])
     with switch_col1:
         st.markdown(
             "<p style='margin:0.55rem 0 0; color:#71533D; font-size:0.9rem;'>"
@@ -199,7 +199,7 @@ def render_auth_page() -> None:
         unsafe_allow_html=True,
     )
 
-    _, center_col, _ = st.columns([1, 1.6, 1])
+    _, center_col, _ = st.columns([0.85, 2.1, 0.85])
     with center_col:
         active_view = st.session_state.get(SessionKeys.AUTH_VIEW, "login")
         if active_view == "signup":

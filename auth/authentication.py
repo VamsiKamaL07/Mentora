@@ -33,8 +33,9 @@ class UserDTO:
     email: str
     notifications_enabled: bool
     study_reminders_enabled: bool
-    created_at: datetime
-    last_login_at: Optional[datetime]
+    onboarding_dismissed: bool = False
+    created_at: datetime = None  # type: ignore[assignment]
+    last_login_at: Optional[datetime] = None
 
 
 @dataclass(frozen=True)
@@ -87,6 +88,7 @@ def _to_user_dto(user: User) -> UserDTO:
         email=user.email,
         notifications_enabled=user.notifications_enabled,
         study_reminders_enabled=user.study_reminders_enabled,
+        onboarding_dismissed=bool(getattr(user, "onboarding_dismissed", False)),
         created_at=user.created_at,
         last_login_at=user.last_login_at,
     )
@@ -273,6 +275,20 @@ class LocalSQLiteAuthService:
                 "Could not save changes right now. Please try again.",
                 error_code="database_error",
             )
+
+    def set_onboarding_dismissed(self, user_id: int, dismissed: bool = True) -> bool:
+        """Persist onboarding dismissal state so returning students are not prompted repeatedly."""
+        try:
+            with self.db.session_scope() as session:
+                user = session.get(User, user_id)
+                if user is None:
+                    return False
+                user.onboarding_dismissed = bool(dismissed)
+                user.updated_at = utc_now()
+            return True
+        except SQLAlchemyError as exc:
+            logger.exception("Failed to persist onboarding state for user id=%s: %s", user_id, exc)
+            return False
 
     def get_user_document_stats(
         self, user_id: int, recent_limit: int = 4

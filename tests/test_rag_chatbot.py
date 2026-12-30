@@ -200,3 +200,23 @@ def test_rag_handles_llm_api_failure_gracefully(tmp_path: Path) -> None:
     res = rag.ask_question(user_id=user.id, question="Explain binary trees")
     assert res.success is False
     assert "GEMINI_API_KEY" in res.answer
+
+
+def test_rag_rejects_out_of_scope_query_below_similarity_threshold(rag_test_env) -> None:
+    _, docs, _, rag, user_a, _, calls = rag_test_env
+    ds_pdf = _pdf_from_pages(
+        ["A stack is a linear data structure supporting Push and Pop in LIFO order."]
+    )
+    docs.ingest_pdf(user_id=user_a, filename="Stacks.pdf", file_bytes=ds_pdf)
+
+    calls_before = len(calls)
+    res = rag.ask_question(
+        user_id=user_a,
+        question="What is the boiling point of liquid helium in Kelvin?",
+    )
+    assert res.success is True
+    assert res.is_grounded is False
+    assert res.citations == []
+    assert "couldn't find enough information" in res.answer.lower()
+    assert len(calls) == calls_before
+

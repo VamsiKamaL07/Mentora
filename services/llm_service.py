@@ -61,7 +61,12 @@ class LLMService:
     ) -> None:
         self._explicit_api_key = api_key
         self._explicit_model = model_name
-        self._client_factory = client_factory or (lambda key: genai.Client(api_key=key))
+        self._client_factory = client_factory or (
+            lambda key: genai.Client(
+                api_key=key,
+                http_options=types.HttpOptions(timeout=settings.llm_timeout_ms),
+            )
+        )
         self.retry_delays = retry_delays
 
     @property
@@ -83,8 +88,8 @@ class LLMService:
         if not key or key.lower().startswith("your_"):
             if raise_if_missing:
                 raise LLMConfigurationError(
-                    "Gemini API key is not configured. Please add GEMINI_API_KEY to your "
-                    ".env file and restart Mentora.",
+                    "AI services are not configured yet. Please contact the application "
+                    "administrator (or set GEMINI_API_KEY in your .env file).",
                     error_code="missing_api_key",
                 )
             return ""
@@ -152,7 +157,7 @@ class LLMService:
                     time.sleep(self.retry_delays[attempt])
                     continue
                 raise LLMServiceError(
-                    "Could not reach the Gemini AI service. Please check your internet connection.",
+                    "Mentora is temporarily unable to connect to its AI service. Please try again.",
                     error_code="connection_error",
                 ) from exc
 

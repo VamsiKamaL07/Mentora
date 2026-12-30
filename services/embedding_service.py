@@ -5,27 +5,31 @@ from __future__ import annotations
 import logging
 import math
 import threading
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import streamlit as st
-from sentence_transformers import SentenceTransformer
 
 from core.config import settings
+
+if TYPE_CHECKING:
+    from sentence_transformers import SentenceTransformer
 
 logger = logging.getLogger("mentora.embeddings")
 
 _MODEL_LOCK = threading.Lock()
-_MODEL_CACHE: dict[str, SentenceTransformer] = {}
+_MODEL_CACHE: dict[str, Any] = {}
 
 
 @st.cache_resource(show_spinner=False)
-def _load_cached_st_model(model_name: str) -> SentenceTransformer:
+def _load_cached_st_model(model_name: str) -> Any:
     """Load and cache SentenceTransformer across Streamlit reruns."""
+    from sentence_transformers import SentenceTransformer
+
     logger.info("Loading SentenceTransformer model: %s", model_name)
     return SentenceTransformer(model_name, device="cpu")
 
 
-def get_embedding_model(model_name: str | None = None) -> SentenceTransformer:
+def get_embedding_model(model_name: str | None = None) -> Any:
     """Return a cached SentenceTransformer instance safely across UI and tests."""
     resolved_name = model_name or settings.embedding_model_name
 
@@ -38,6 +42,8 @@ def get_embedding_model(model_name: str | None = None) -> SentenceTransformer:
     try:
         model = _load_cached_st_model(resolved_name)
     except Exception:
+        from sentence_transformers import SentenceTransformer
+
         # Fallback if called outside active Streamlit runtime
         model = SentenceTransformer(resolved_name, device="cpu")
 

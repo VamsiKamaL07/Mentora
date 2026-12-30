@@ -2,59 +2,114 @@
 
 **Learn smarter. Remember longer.**
 
-Mentora is an AI-powered personal study assistant built to help students turn academic PDFs into an interactive, citation-grounded learning workspace.
+Mentora is an AI-powered personal study assistant and PDF chatbot built to help students turn lengthy academic documents into an interactive, citation-grounded learning workspace.
 
 ---
 
-## Development Milestones
+## Project Overview
 
-### Day 1 — Foundation, Cinematic Welcome & Authentication
-- **Cinematic 3D Book-Opening Welcome Screen**: Pure CSS 3D hardcover book animation on warm ivory (`#FAF7F0`), sequential page turns, golden lighting, floating dust particles, `prefers-reduced-motion` support, and accessible **Skip intro** / **Start Learning** controls.
-- **Warm Ivory & Mocha Design System**: Custom theme palette (`#FAF7F0`, `#F0E8DA`, `#8B654A`, `#38291F`, `#B68B65`, `#FFFFFF`, `#E5D8C7`), custom SVG logo (`assets/logo.svg`), and responsive layout.
-- **Local Authentication & Session Guard**: Signup and login backed by SQLite + SQLAlchemy 2.0 with salted `bcrypt` password hashing, duplicate email prevention, show/hide password toggles, Remember Me, Forgot Password guidance, profile editing, and session-guarded routing.
+University and high-school students spend hours reading dense textbooks, lecture slides, and research papers without a fast way to ask targeted questions, verify exact page references, or actively test retention. **Mentora** solves this by combining local PDF document intelligence (PyMuPDF, LangChain text splitters, Hugging Face Sentence Transformers, and persistent ChromaDB) with Google Gemini (`google-genai`) to deliver grounded Q&A, smart summaries, interactive MCQ quizzes, exam preparation questions, revision notes, flip flashcards, and topic exploration inside a warm, distraction-free interface.
 
-### Day 2 — Smart PDF Processing, Document Intelligence & RAG Infrastructure
-- **PDF Validation & Page-Preserving Extraction (`services/pdf_processor.py`)**: Validates `%PDF-` signatures, file size limits, encryption, corruption, and scanned/no-text PDFs (reporting clearly when OCR is unavailable); extracts cleaned text page by page with PyMuPDF; prevents per-user duplicates via SHA-256 hash.
-- **Intelligent Page-Aware Chunking (`services/text_splitter.py`)**: LangChain `RecursiveCharacterTextSplitter` (`CHUNK_SIZE=1000`, `CHUNK_OVERLAP=150`) retaining `document_id`, `user_id`, `document_name`, `page_number`, `chunk_index`, and `source` metadata.
-- **Local Embeddings & Persistent ChromaDB (`services/embedding_service.py`, `services/vector_store.py`)**: Cached `sentence-transformers/all-MiniLM-L6-v2` embeddings persisted to `data/vector_store/` with strict `user_id` isolation and atomic deletion across ChromaDB, filesystem (`data/uploads/`), and SQLite.
-- **Upgraded My Library (`pages/library.py`)**: Drag-and-drop upload, stage progress, real KPI metrics, search/filter/sort, Document Details with page-numbered previews, and confirmation delete.
+### Problem Statement
+- Studying long academic PDFs passively makes it hard to locate key definitions, formulas, and explanations quickly.
+- Generic AI chatbots lack access to a student's own course materials, cannot cite exact pages, and risk fabricating answers.
+- Students often jump between separate tools for reading, summarizing, note-taking, and self-testing.
 
-### Day 3 — Gemini AI Integration & Ask Mentora RAG Chatbot
-- **Google Gen AI Integration (`services/llm_service.py`)**: Built on the official `google-genai` SDK (`gemini-2.5-flash` configurable via `GEMINI_MODEL`), supporting text generation, Pydantic-validated structured JSON outputs, bounded retries on transient rate limits/5xx errors, and user-safe error messages.
-- **RAG Pipeline & Prompt Safety (`services/rag_service.py`, `services/conversation_service.py`)**:
-  - Retrieves relevant chunks from ChromaDB scoped strictly to the authenticated user and selected documents (all uploaded PDFs or specific selected PDFs).
-  - Treats `<SOURCE_PASSAGE>` blocks as untrusted data to block prompt injection embedded inside PDFs, never invents page citations, and honestly reports when uploaded materials lack coverage.
-  - Supports follow-up query expansion + bounded SQLite-persisted conversation history (`CHAT_HISTORY_LIMIT`, strictly isolated per user).
-- **Ask Mentora Interface (`pages/chat.py`)**: User & AI message bubbles, 3 chat modes (**Learn Mode**, **Exam Mode**, **Quick Answer Mode**), 5 working suggested prompts, document scope selector, expandable **Sources used** citations (`Document — Page X`), and clear conversation action.
+### Project Objectives
+- Provide an approachable, visually calm web workspace tailored for extended academic study.
+- Protect user data with local authentication (`SQLite` + `bcrypt`), strict per-user document ownership, and isolated conversation histories.
+- Build an accurate, persistent PDF ingestion and semantic retrieval pipeline that preserves page numbers end to end.
+- Ground all AI answers and study tools in retrieved document passages, with explicit source citations and honest handling when materials lack information.
 
-### Day 4 — AI Study Ecosystem & Interactive Learning Tools
-- **Smart Summaries (`services/summary_service.py`, `pages/summaries.py`)**: 4 summary styles (**Quick Overview**, **Detailed Summary**, **Exam-Oriented Summary**, **Beginner-Friendly Explanation**), 3 length presets, TOC/page-range detection, copyable Markdown view, and `.md`/`.txt` downloads.
-- **AI MCQ Generator & Interactive Quiz (`services/mcq_service.py`, `pages/mcq_practice.py`)**: Generates 5, 10, or 15 MCQs (Easy/Medium/Hard) validated via Pydantic (`MCQQuestion` enforces 4 distinct options, valid single answer index, explanation, and source reference). Includes a one-question-at-a-time quiz runner with navigation, hidden answers until submission, scoring, and full answer review.
-- **Exam Preparation (`services/exam_question_service.py`, `pages/exam_preparation.py`)**: Generates Short-answer, Long-answer, Conceptual, Definition-based, and Application-based preparation questions with difficulty selection, answer outlines, source citations, Markdown export, and clear AI practice disclaimer.
-- **Quick Revision Notes (`services/revision_service.py`, `pages/revision.py`)**: Concise definitions, key concepts, supported formulas, concept comparison tables, and interactive last-minute checklists with copy and `.md`/`.txt` downloads.
-- **Flashcards & Topic Explorer (`services/flashcard_service.py`, `services/topic_explorer_service.py`, `pages/flashcards.py`, `pages/topic_explorer.py`)**: Interactive front/back flip flashcards, document Topic Explorer, **Explain Like I'm a Beginner** concept simplifier, and AI-generated Study Recommendations.
+### Proposed Solution
+Mentora pairs a local Retrieval-Augmented Generation (RAG) engine with structured Gemini AI synthesis:
+1. Uploaded PDFs are validated, extracted page by page via PyMuPDF, split into page-tagged chunks, embedded locally with `all-MiniLM-L6-v2`, and persisted in ChromaDB scoped by `user_id`.
+2. Student questions and study-tool requests retrieve relevant passages from ChromaDB, enforce a minimum similarity threshold on targeted queries, defend against prompt injection inside PDFs, and synthesize grounded answers or Pydantic-validated study artifacts via Gemini.
 
 ---
 
-## AI & RAG System Architecture
+## Main Features Implemented
 
+- **Cinematic Welcome & Authentication (Day 1)**:
+  - Pure CSS 3D hardcover book-opening splash screen (`assets/animations.css`) with golden glow, floating dust particles, `prefers-reduced-motion` support, and accessible **Skip intro** / **Start Learning** controls.
+  - Local SQLite + SQLAlchemy 2.0 signup/login with salted `bcrypt` hashing, live show/hide password toggles, Remember Me, Forgot Password guidance, profile editing, settings, and session-guarded routing.
+- **Dashboard & Dismissible Onboarding (Days 1 & 5)**:
+  - Personalized time-of-day greeting, real-time SQLite library counters, quick actions, recently uploaded PDFs, and a dismissible 3-step getting-started onboarding card persisted per user.
+- **Smart PDF Library & Document Intelligence (Day 2)**:
+  - Drag-and-drop PDF upload validating `%PDF-` magic headers, size limits (`MAX_UPLOAD_SIZE_MB`), encryption, corruption, and image-only/scanned PDFs (reporting clearly when OCR is unavailable).
+  - SHA-256 duplicate prevention per user, multi-stage progress indicator, KPI cards, search/filter/sort, page-numbered text previews, and atomic deletion across ChromaDB, filesystem, and SQLite.
+- **Ask Mentora — Grounded RAG Chatbot (Day 3)**:
+  - Document scope selector (all uploaded PDFs or specific PDFs), 3 pedagogical chat modes (**Learn Mode**, **Exam Mode**, **Quick Answer Mode**), 5 working suggested questions, follow-up context expansion, SQLite-persisted per-user conversation history, minimum similarity filtering, and expandable **Sources used** page citations.
+- **AI Study Ecosystem (Day 4)**:
+  - **Smart Summaries**: 4 styles (*Quick Overview*, *Detailed Summary*, *Exam-Oriented Summary*, *Beginner-Friendly Explanation*), 3 lengths, chapter/page-range detection, copyable Markdown view, `.md`/`.txt` downloads.
+  - **MCQ Generator & Interactive Quiz**: 5, 10, or 15 Pydantic-validated MCQs (4 distinct options, single answer, explanation, source reference) + one-question-at-a-time quiz runner with navigation, hidden answers until submission, scoring, review, and retake.
+  - **Exam Preparation**: Short-answer, Long-answer, Conceptual, Definition-based, and Application-based preparation questions with answer outlines, source citations, Markdown export, and honest AI practice disclaimer.
+  - **Quick Revision Notes**: Concise definitions, key concepts, supported formulas, concept comparison tables, and interactive checklists with copy and `.md`/`.txt` downloads.
+  - **Flashcards & Topic Explorer**: Flip flashcards, document Topic Explorer, **Explain Like I'm a Beginner** concept simplifier, and AI-generated Study Recommendations.
+
+---
+
+## Technology Stack
+
+| Layer | Technology | Role in Mentora |
+| --- | --- | --- |
+| **Language & UI** | Python 3.10+, Streamlit | Core application runtime, interactive UI, state & routing |
+| **Styling & Visuals** | Custom CSS3, HTML5, SVG | Warm Ivory & Mocha theme, 3D book splash, SVG emblem |
+| **PDF Extraction** | PyMuPDF (`pymupdf`) | PDF validation, TOC detection, page-by-page text extraction |
+| **Text Chunking** | LangChain (`langchain-text-splitters`) | Page-preserving `RecursiveCharacterTextSplitter` |
+| **Embeddings** | Hugging Face `sentence-transformers` (`all-MiniLM-L6-v2`) | Local 384-d normalized semantic embeddings |
+| **Vector Store** | ChromaDB (`chromadb`) | Persistent cosine vector index with `user_id` metadata filters |
+| **LLM Generation** | Google Gemini API (`google-genai`) | Grounded chat answers and structured study artifacts |
+| **Database & ORM** | SQLite, SQLAlchemy 2.0 | Users, document metadata, and per-user chat persistence |
+| **Validation & Security** | Pydantic v2, `bcrypt`, `python-dotenv` | Schema validation, password hashing, env-based secrets |
+| **Testing** | `pytest`, `streamlit.testing.v1.AppTest` | Unit, integration, E2E UI, and RAG evaluation suites |
+
+---
+
+## Architecture & Workflows
+
+### Overall System Architecture
 ```mermaid
 flowchart TB
-    User["Authenticated Student"] --> UI["Streamlit Pages (Ask Mentora & Study Tools)"]
-    UI --> Scope["Document & Section Scope (SQLite Ownership Check)"]
-    Scope --> Retriever["Semantic Retriever (all-MiniLM-L6-v2 + ChromaDB)"]
-    UI --> Conv["Conversation Service (SQLite, Per-User History)"]
-    Retriever --> Context["Grounded Context Builder (<SOURCE_PASSAGE> Delimiters)"]
-    Conv --> Context
-    Context --> Gemini["LLMService (google-genai SDK, Retries & Pydantic Validation)"]
-    Gemini --> Output["Grounded Answer / Summary / MCQs / Exam Prep / Revision Notes"]
-    Retriever --> Citations["Verified Page Citations (Document Name + Page Number)"]
-    Citations --> Output
+    Browser["Student Browser (Streamlit UI)"] --> Auth["Auth & Session Guard (SQLite + bcrypt)"]
+    Browser --> Library["My Library (Upload, Search, Details, Delete)"]
+    Browser --> StudyUI["Ask Mentora & Study Tools"]
+    Library --> Ingest["PDFProcessor + TextSplitter + MiniLM Embeddings"]
+    Ingest --> Chroma["Persistent ChromaDB (data/vector_store/)"]
+    Ingest --> SQLite["SQLite Metadata (data/mentora.db)"]
+    StudyUI --> Retriever["Semantic Retriever (User & Doc Scoped)"]
+    Chroma --> Retriever
+    SQLite --> Retriever
+    StudyUI --> Conv["ConversationService (Per-User History)"]
+    Retriever --> Prompt["Grounded Prompt Builder (<SOURCE_PASSAGE> Safety)"]
+    Conv --> Prompt
+    Prompt --> Gemini["LLMService (google-genai SDK + Pydantic Validation)"]
+    Gemini --> StudyUI
+```
+
+### RAG Document Processing Workflow
+```mermaid
+flowchart LR
+    PDF["PDF Upload"] --> Valid["Validate %PDF-, Size, Lock, SHA-256 Hash"]
+    Valid --> Extract["Extract Cleaned Text Page-by-Page (PyMuPDF)"]
+    Extract --> Chunk["Split Per Page (~1000 chars, 150 overlap)"]
+    Chunk --> Embed["Batch Encode Local Embeddings (384-d)"]
+    Embed --> Store["Upsert to ChromaDB + Save SQLite Metadata"]
+```
+
+### Student Interaction & Authentication Workflow
+```mermaid
+flowchart LR
+    Splash["3D Book Welcome"] --> AuthGate["Login / Signup (bcrypt + SQLite)"]
+    AuthGate --> Dash["Dashboard + Dismissible Onboarding"]
+    Dash --> Lib["Upload & Index Study PDFs"]
+    Lib --> Chat["Ask Mentora (RAG + Page Citations)"]
+    Lib --> Tools["Summaries / MCQs / Exam Prep / Revision / Flashcards"]
 ```
 
 ---
 
-## Project Structure
+## Project Folder Structure
 
 ```text
 Mentora/
@@ -64,6 +119,9 @@ Mentora/
 ├── .env.example
 ├── .gitignore
 ├── README.md
+├── Mentora_Project_Report.pdf
+├── Mentora_Project_Presentation.pptx
+├── screenshots/                     # Genuine captured UI screenshots
 ├── assets/
 │   ├── animations.css
 │   ├── logo.svg
@@ -116,57 +174,88 @@ Mentora/
 │   ├── helpers.py
 │   ├── logger.py
 │   └── validators.py
+├── data/
+│   └── .gitkeep                     # Local DB, uploads/, vector_store/ (gitignored)
 └── tests/
+    ├── evaluate_rag.py
     ├── test_app_flows.py
     ├── test_authentication.py
     ├── test_database.py
-    ├── test_pdf_processor.py
-    ├── test_text_splitter.py
-    ├── test_embeddings.py
-    ├── test_vector_store.py
     ├── test_document_service.py
-    ├── test_retrieval.py
+    ├── test_embeddings.py
     ├── test_llm_service.py
+    ├── test_pdf_processor.py
     ├── test_rag_chatbot.py
-    └── test_study_tools.py
+    ├── test_rag_evaluation.py
+    ├── test_retrieval.py
+    ├── test_study_tools.py
+    ├── test_text_splitter.py
+    └── test_vector_store.py
 ```
 
 ---
 
-## Installation & Configuration
+## Installation & Environment Configuration
 
 ```powershell
-# 1. Clone and activate virtual environment
+# 1. Clone repository
 git clone https://github.com/VamsiKamaL07/Mentora.git
 cd Mentora
+
+# 2. Create and activate virtual environment
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 
-# 2. Install dependencies
+# 3. Install dependencies
 pip install -r requirements.txt
 
-# 3. Configure environment variables
+# 4. Configure environment variables
 Copy-Item .env.example .env
 ```
 
-Set your Gemini API key inside `.env` (never commit `.env` to Git):
+Edit `.env` and supply your own Gemini API key (keep `.env` private; it is excluded in `.gitignore`):
 ```env
-GEMINI_API_KEY=your_actual_gemini_api_key
+GEMINI_API_KEY=your_gemini_api_key_here
 GEMINI_MODEL=gemini-2.5-flash
 RAG_TOP_K=5
+RAG_MIN_SIMILARITY=0.18
 CHAT_HISTORY_LIMIT=8
 MAX_CONTEXT_CHARS=12000
+LLM_TIMEOUT_MS=45000
 ```
 
 ## Running the Application & Tests
 
 ```powershell
-# Run Mentora
+# Launch Mentora
 streamlit run app.py
 
-# Run complete automated test suite
+# Run all 35 automated tests (uses isolated temp DBs/stores & mocked Gemini responses)
 pytest -v
+
+# Run reproducible 10-case RAG retrieval & grounding evaluation
+python -m tests.evaluate_rag
 ```
+
+### Measured RAG Evaluation Results (`tests/evaluate_rag.py`)
+Evaluated locally against two multi-page test PDFs (`Data_Structures.pdf`, `Database_Systems.pdf`) using `sentence-transformers/all-MiniLM-L6-v2` and persistent ChromaDB (`RAG_MIN_SIMILARITY=0.18`):
+- **Answerable queries:** 8 / 8 matched the expected source document and exact expected page number (top cosine similarity ranged from `0.4634` to `0.7197`).
+- **Unsupported / out-of-scope queries:** 2 / 2 rejected below threshold (`0.1234` and `0.0307`) without calling Gemini or fabricating citations.
+
+---
+
+## Known Limitations & Future Enhancements
+
+### Limitations
+- **Local MVP Auth & Storage:** Designed for local/single-host deployment using SQLite and Streamlit `session_state`; not hardened as a multi-tenant cloud SaaS auth backend.
+- **Scanned PDFs & Formats:** Image-only/scanned PDFs without embedded text and password-protected PDFs are rejected (OCR is not yet implemented), and non-PDF formats (`.docx`, `.pptx`) are not yet supported.
+- **External AI Dependency:** Live answer, summary, MCQ, exam, revision, flashcard, and topic generation require a valid `GEMINI_API_KEY` and internet connectivity.
+
+### Future Enhancements
+- OCR pipeline (e.g., Tesseract or multimodal document parsing) for scanned notes.
+- Support for `.docx`, `.pptx`, and markdown study uploads.
+- Cloud object storage, managed PostgreSQL/vector hosting, and OAuth/SSO authentication.
+- Voice-based study mode, spaced-repetition scheduling, and multilingual explanations.
 
 ---
 

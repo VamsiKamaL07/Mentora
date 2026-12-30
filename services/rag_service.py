@@ -24,6 +24,17 @@ _FOLLOWUP_MARKERS = re.compile(
     flags=re.IGNORECASE,
 )
 
+_EXPLORATORY_MARKERS = re.compile(
+    r"\b(summarize|summary|overview|important concepts|this chapter|this document|"
+    r"key points|what questions|exam|study guide|main ideas)\b",
+    flags=re.IGNORECASE,
+)
+
+
+def _is_exploratory_query(question: str) -> bool:
+    """Return True when the student is asking for broad document/chapter synthesis."""
+    return bool(_EXPLORATORY_MARKERS.search(question or ""))
+
 MODE_INSTRUCTIONS: dict[ChatMode, str] = {
     ChatMode.LEARN: (
         "Adopt Learn Mode: explain concepts in warm, beginner-friendly language, "
@@ -233,10 +244,20 @@ class RAGService:
             embeddings=self.embeddings,
         )
 
-        if not retrieved_chunks:
+        # Filter out low-similarity chunks on targeted factual queries to curb hallucination
+        if retrieved_chunks and not _is_exploratory_query(cleaned_question):
+            relevant_chunks = [
+                c
+                for c in retrieved_chunks
+                if c.similarity_score >= settings.rag_min_similarity
+            ]
+        else:
+            relevant_chunks = retrieved_chunks
+
+        if not relevant_chunks:
             no_match_answer = (
-                "I could not find relevant passages in your selected documents for this question. "
-                "Try rephrasing with key terms from your notes, or select additional PDFs."
+                "I couldn't find enough information about this topic in your selected documents. "
+                "Try rephrasing with keywords from your notes, or select additional PDFs."
             )
             if persist_messages:
                 doc_ids_for_log = (
@@ -267,7 +288,7 @@ class RAGService:
                 used_document_names=used_doc_names,
             )
 
-        context_block = _format_context_block(retrieved_chunks)
+        context_block = _format_context_block(relevant_chunks)
         history_block = _format_history_block(recent_history)
         system_prompt = build_rag_system_prompt(chat_mode)
 
@@ -290,12 +311,12 @@ class RAGService:
                 answer=exc.user_message,
                 citations=[],
                 is_grounded=False,
-                retrieved_chunk_count=len(retrieved_chunks),
+                retrieved_chunk_count=len(relevant_chunks),
                 used_document_names=used_doc_names,
                 error_message=exc.user_message,
             )
 
-        citations = _build_verified_citations(retrieved_chunks)
+        citations = _build_verified_citations(relevant_chunks)
 
         if persist_messages:
             doc_ids_for_log = (
@@ -323,7 +344,7 @@ class RAGService:
             answer=answer_text,
             citations=citations,
             is_grounded=True,
-            retrieved_chunk_count=len(retrieved_chunks),
+            retrieved_chunk_count=len(relevant_chunks),
             used_document_names=used_doc_names,
         )
 

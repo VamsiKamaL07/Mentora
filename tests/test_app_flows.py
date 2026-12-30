@@ -174,6 +174,12 @@ def test_full_day1_to_day4_user_journey(
     assert at.session_state["user_name"] == "Aarav Mehta"
     assert at.session_state["current_page"] == "home"
 
+    # Dismiss onboarding guide on Dashboard and confirm persistence
+    assert at.session_state["onboarding_dismissed"] is False
+    at.button(key="dash_dismiss_onboarding_btn").click().run()
+    assert not at.exception
+    assert at.session_state["onboarding_dismissed"] is True
+
     with test_db.session_scope() as session:
         stored_user = session.scalar(
             select(User).where(User.email == "aarav.mehta@mentora.edu")

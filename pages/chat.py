@@ -121,8 +121,8 @@ def render() -> None:
 
     if not llm_service.is_configured():
         st.warning(
-            "Gemini API key is not configured yet. Add `GEMINI_API_KEY` to your `.env` file "
-            "to enable live AI responses in Ask Mentora."
+            "AI services are not configured yet. Please contact the application "
+            "administrator (or add `GEMINI_API_KEY` to your `.env` file to enable live AI responses)."
         )
 
     last_error = st.session_state.pop("chat_last_error", None)

@@ -43,6 +43,9 @@ class User(Base):
     study_reminders_enabled: Mapped[bool] = mapped_column(
         Boolean, default=True, nullable=False
     )
+    onboarding_dismissed: Mapped[bool] = mapped_column(
+        Boolean, default=False, nullable=False
+    )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utc_now, nullable=False
     )
