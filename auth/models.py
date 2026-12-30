@@ -57,6 +57,10 @@ class User(Base):
         back_populates="owner",
         cascade="all, delete-orphan",
     )
+    conversation_messages: Mapped[list["ConversationMessage"]] = relationship(
+        back_populates="owner",
+        cascade="all, delete-orphan",
+    )
 
     def __repr__(self) -> str:
         return f"<User id={self.id} email={self.email!r}>"
@@ -102,3 +106,34 @@ class Document(Base):
 
     def __repr__(self) -> str:
         return f"<Document id={self.id} filename={self.original_filename!r}>"
+
+
+class ConversationMessage(Base):
+    """Persisted Ask Mentora chat message strictly scoped to a user."""
+
+    __tablename__ = "conversation_messages"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    role: Mapped[str] = mapped_column(String(20), nullable=False)
+    content: Mapped[str] = mapped_column(String(16000), nullable=False)
+    chat_mode: Mapped[str] = mapped_column(
+        String(40), default="Learn Mode", nullable=False
+    )
+    selected_document_ids_json: Mapped[str] = mapped_column(
+        String(2000), default="[]", nullable=False
+    )
+    citations_json: Mapped[str] = mapped_column(
+        String(16000), default="[]", nullable=False
+    )
+    is_grounded: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utc_now, nullable=False
+    )
+
+    owner: Mapped["User"] = relationship(back_populates="conversation_messages")
+
+    def __repr__(self) -> str:
+        return f"<ConversationMessage id={self.id} user_id={self.user_id} role={self.role!r}>"

@@ -72,6 +72,12 @@ class Settings:
     chunk_overlap: int = int(os.getenv("CHUNK_OVERLAP", "150"))
     max_upload_size_mb: int = int(os.getenv("MAX_UPLOAD_SIZE_MB", "25"))
 
+    # Day 3 & Day 4 — Gemini AI & RAG Generation
+    gemini_model: str = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+    rag_top_k: int = int(os.getenv("RAG_TOP_K", "5"))
+    chat_history_limit: int = int(os.getenv("CHAT_HISTORY_LIMIT", "8"))
+    max_context_chars: int = int(os.getenv("MAX_CONTEXT_CHARS", "12000"))
+
     github_repo_url: str = "https://github.com/VamsiKamaL07/Mentora"
 
     palette: dict[str, str] = field(
@@ -92,6 +98,12 @@ class Settings:
     def max_upload_size_bytes(self) -> int:
         """Return maximum allowed PDF upload size in bytes."""
         return self.max_upload_size_mb * 1024 * 1024
+
+    @property
+    def gemini_api_key(self) -> str:
+        """Read GEMINI_API_KEY dynamically from environment without caching secrets."""
+        load_dotenv(BASE_DIR / ".env", override=False)
+        return os.getenv("GEMINI_API_KEY", "").strip()
 
 
 settings = Settings()

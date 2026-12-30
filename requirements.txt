@@ -1,4 +1,4 @@
-# Mentora Day 1 & Day 2 Dependencies
+# Mentora Core, PDF/RAG & Gemini AI Dependencies
 streamlit>=1.38.0
 SQLAlchemy>=2.0.23
 bcrypt>=4.1.2
@@ -13,6 +13,5 @@ langchain-text-splitters>=0.3.0
 sentence-transformers>=3.0.0
 chromadb>=0.5.0
 
-# Planned LLM & Orchestration Dependencies (Days 3-5)
-# google-genai
-# langchain
+# Day 3 & Day 4 — Google Gemini AI Integration
+google-genai>=1.0.0

@@ -27,6 +27,9 @@ class SessionKeys:
     FORGOT_PASSWORD_NOTICE = "forgot_password_notice"
     SELECTED_DOCUMENT_ID = "selected_document_id"
     CONFIRM_DELETE_DOC_ID = "confirm_delete_doc_id"
+    CHAT_MODE = "chat_mode"
+    CHAT_SELECTED_DOC_IDS = "chat_selected_doc_ids"
+    CHAT_SCOPE_MODE = "chat_scope_mode"
 
 
 VALID_PAGES = (
@@ -37,6 +40,8 @@ VALID_PAGES = (
     "mcq_practice",
     "exam_preparation",
     "revision",
+    "flashcards",
+    "topic_explorer",
     "settings",
     "profile",
 )
@@ -59,6 +64,9 @@ def init_session_state() -> None:
         SessionKeys.FORGOT_PASSWORD_NOTICE: False,
         SessionKeys.SELECTED_DOCUMENT_ID: None,
         SessionKeys.CONFIRM_DELETE_DOC_ID: None,
+        SessionKeys.CHAT_MODE: "Learn Mode",
+        SessionKeys.CHAT_SELECTED_DOC_IDS: [],
+        SessionKeys.CHAT_SCOPE_MODE: "all",
     }
     for key, default_value in defaults.items():
         if key not in st.session_state:
@@ -80,6 +88,9 @@ def login_user_session(user: UserDTO, remember_me: bool = False) -> None:
     st.session_state[SessionKeys.FORGOT_PASSWORD_NOTICE] = False
     st.session_state[SessionKeys.SELECTED_DOCUMENT_ID] = None
     st.session_state[SessionKeys.CONFIRM_DELETE_DOC_ID] = None
+    st.session_state[SessionKeys.CHAT_MODE] = "Learn Mode"
+    st.session_state[SessionKeys.CHAT_SELECTED_DOC_IDS] = []
+    st.session_state[SessionKeys.CHAT_SCOPE_MODE] = "all"
 
 
 def logout_user_session() -> None:
@@ -101,6 +112,8 @@ def logout_user_session() -> None:
     st.session_state[SessionKeys.FORGOT_PASSWORD_NOTICE] = False
     st.session_state[SessionKeys.SELECTED_DOCUMENT_ID] = None
     st.session_state[SessionKeys.CONFIRM_DELETE_DOC_ID] = None
+    st.session_state[SessionKeys.CHAT_SELECTED_DOC_IDS] = []
+    st.session_state[SessionKeys.CHAT_SCOPE_MODE] = "all"
 
 
 def is_user_authenticated() -> bool:

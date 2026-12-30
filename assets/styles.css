@@ -692,3 +692,116 @@ p, span, label, div {
     white-space: pre-wrap;
     word-break: break-word;
 }
+
+/* ==========================================================================
+   Day 3 & Day 4 — Ask Mentora Chat & Interactive Study Ecosystem
+   ========================================================================== */
+
+.mentora-chat-bubble {
+    border-radius: 16px;
+    padding: 0.95rem 1.15rem;
+    margin-bottom: 0.55rem;
+    border: 1px solid var(--mentora-border);
+    box-shadow: var(--mentora-shadow-sm);
+}
+
+.mentora-chat-bubble--user {
+    background: linear-gradient(135deg, #EDE1D1 0%, #F5ECE0 100%);
+    margin-left: 3.5rem;
+}
+
+.mentora-chat-bubble--assistant {
+    background: #FFFFFF;
+    margin-right: 2.2rem;
+}
+
+.mentora-chat-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.45rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--mentora-mocha);
+}
+
+.mentora-chat-body {
+    font-size: 0.93rem;
+    line-height: 1.6;
+    color: var(--mentora-chocolate);
+}
+
+.mentora-citation-card {
+    background: #FAF7F0;
+    border: 1px solid var(--mentora-border);
+    border-left: 3px solid var(--mentora-mocha);
+    border-radius: 10px;
+    padding: 0.65rem 0.85rem;
+    margin-bottom: 0.5rem;
+}
+
+.mentora-citation-head {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--mentora-chocolate);
+    margin-bottom: 0.2rem;
+}
+
+.mentora-citation-excerpt {
+    font-size: 0.82rem;
+    color: var(--mentora-brown);
+    line-height: 1.48;
+}
+
+.mentora-scope-pill {
+    display: inline-block;
+    padding: 0.28rem 0.72rem;
+    border-radius: 999px;
+    background: var(--mentora-highlight);
+    border: 1px solid var(--mentora-border);
+    color: var(--mentora-chocolate);
+    font-size: 0.79rem;
+    font-weight: 600;
+    margin: 0.15rem 0.3rem 0.15rem 0;
+}
+
+.mentora-quiz-question-card {
+    background: #FFFFFF;
+    border: 1px solid var(--mentora-border);
+    border-radius: 16px;
+    padding: 1.25rem 1.4rem;
+    box-shadow: var(--mentora-shadow-sm);
+    margin-bottom: 0.85rem;
+}
+
+.mentora-flashcard {
+    background: linear-gradient(145deg, #FFFFFF 0%, #FAF5EC 100%);
+    border: 1.5px solid var(--mentora-caramel);
+    border-radius: 20px;
+    padding: 2.2rem 1.8rem;
+    min-height: 210px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    box-shadow: var(--mentora-shadow-md);
+}
+
+.mentora-flashcard-side {
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--mentora-mocha);
+    margin-bottom: 0.75rem;
+}
+
+.mentora-flashcard-text {
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--mentora-chocolate);
+    line-height: 1.35;
+}
