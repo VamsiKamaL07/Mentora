@@ -1,4 +1,4 @@
-"""Mentora — AI-Powered Personal Study Assistant (Day 1 Entry Point)."""
+"""Mentora — AI-Powered Personal Study Assistant."""
 
 from __future__ import annotations
 
@@ -22,12 +22,14 @@ from pages import (
     chat,
     dashboard,
     exam_preparation,
+    flashcards,
     library,
     mcq_practice,
     profile,
     revision,
     settings as settings_page,
     summaries,
+    topic_explorer,
     welcome,
 )
 from utils.helpers import escape_html, get_initials, get_svg_data_uri, inject_css
@@ -67,6 +69,8 @@ NAV_ITEMS: tuple[NavItem, ...] = (
         exam_preparation.render,
     ),
     NavItem("revision", "Revision Notes", "✨", "Study Tools", revision.render),
+    NavItem("flashcards", "Flashcards", "🗂️", "Study Tools", flashcards.render),
+    NavItem("topic_explorer", "Topic Explorer", "🧭", "Study Tools", topic_explorer.render),
     NavItem("settings", "Settings", "⚙️", "Account", settings_page.render),
     NavItem("profile", "Profile", "👤", "Account", profile.render),
 )

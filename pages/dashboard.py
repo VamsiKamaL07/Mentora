@@ -8,6 +8,7 @@ import streamlit as st
 
 from auth.authentication import auth_service
 from core.session import SessionKeys, require_authentication, set_current_page
+from services.document_service import document_service
 from utils.helpers import (
     escape_html,
     format_display_date,
@@ -27,64 +28,63 @@ class FeatureCardSpec:
     route: str
     status_label: str
     button_label: str
-    is_active_day1: bool = False
+    is_active: bool = True
 
 
 FEATURE_CARDS: tuple[FeatureCardSpec, ...] = (
     FeatureCardSpec(
         key="library",
         title="Smart PDF Library",
-        description="Upload, organize, and manage your academic textbooks, lecture slides, and research papers.",
+        description="Upload, extract, index, and manage your academic textbooks, lecture slides, and papers.",
         icon="📚",
         route="library",
-        status_label="Active • Day 2",
+        status_label="Active • Library",
         button_label="Open Library",
-        is_active_day1=True,
     ),
     FeatureCardSpec(
         key="chat",
         title="Ask Mentora",
-        description="Chat directly with your uploaded PDFs for accurate, context-aware academic answers.",
+        description="Chat directly with your uploaded PDFs for accurate, citation-backed answers.",
         icon="💬",
         route="chat",
-        status_label="Coming Day 3",
-        button_label="Explore Chat",
+        status_label="Active • RAG Chat",
+        button_label="Open Ask Mentora",
     ),
     FeatureCardSpec(
         key="summaries",
         title="Smart Summaries",
-        description="Distill dense chapters and lectures into structured, easy-to-digest summaries.",
+        description="Distill dense chapters and lectures into structured, downloadable summaries.",
         icon="📝",
         route="summaries",
-        status_label="Coming Day 4",
-        button_label="View Summaries",
+        status_label="Active • Summaries",
+        button_label="Generate Summary",
     ),
     FeatureCardSpec(
         key="mcq_practice",
         title="Practice MCQs",
-        description="Generate and attempt targeted multiple-choice quizzes to test concept retention.",
+        description="Generate and attempt interactive multiple-choice quizzes with instant scoring.",
         icon="🎯",
         route="mcq_practice",
-        status_label="Coming Day 4",
-        button_label="Open Practice",
+        status_label="Active • Quiz",
+        button_label="Start Quiz Practice",
     ),
     FeatureCardSpec(
         key="exam_preparation",
         title="Exam Preparation",
-        description="Identify high-yield examination questions and structured model answers from your notes.",
+        description="Generate categorized short-answer, long-answer, and conceptual exam questions.",
         icon="🎓",
         route="exam_preparation",
-        status_label="Coming Day 5",
-        button_label="Exam Studio",
+        status_label="Active • Exam Prep",
+        button_label="Open Exam Studio",
     ),
     FeatureCardSpec(
         key="revision",
         title="Quick Revision",
-        description="Create concise last-minute revision sheets, definitions, and key formula cards.",
+        description="Create concise revision sheets, comparison tables, and last-minute checklists.",
         icon="✨",
         route="revision",
-        status_label="Coming Day 5",
-        button_label="Revision Notes",
+        status_label="Active • Revision",
+        button_label="Create Revision Notes",
     ),
 )
 
@@ -100,11 +100,12 @@ def render() -> None:
     greeting = get_time_greeting()
     today_label = escape_html(format_display_date())
 
-    total_docs, recent_docs = auth_service.get_user_document_stats(user_id)
+    summary = document_service.get_library_summary(user_id)
+    _, recent_docs = auth_service.get_user_document_stats(user_id)
     doc_count_text = (
-        f"{total_docs} document uploaded"
-        if total_docs == 1
-        else f"{total_docs} documents uploaded"
+        f"{summary.total_documents} document uploaded"
+        if summary.total_documents == 1
+        else f"{summary.total_documents} documents uploaded"
     )
 
     # Personalized Hero Header
@@ -115,12 +116,15 @@ def render() -> None:
         <div class="mentora-date-pill">{today_label}</div>
         <h1 class="mentora-hero-title">{greeting}, {first_name}</h1>
         <p class="mentora-hero-subtitle">
-            Ready to make today's learning count? Your personal study workspace is set up and ready.
+            Ready to make today's learning count? Your AI study workspace is ready.
         </p>
     </div>
     <div class="mentora-hero-meta">
-        <div class="mentora-hero-meta-label">PDF Library</div>
+        <div class="mentora-hero-meta-label">Indexed Study Library</div>
         <div class="mentora-hero-meta-value">{escape_html(doc_count_text)}</div>
+        <div style="font-size:0.78rem; color:#71533D; margin-top:0.2rem;">
+            {summary.processed_documents} processed • {summary.total_chunks} chunks
+        </div>
     </div>
 </div>
 """,
@@ -138,12 +142,12 @@ def render() -> None:
             set_current_page("chat")
             st.rerun()
     with qa3:
-        if st.button("👤 My Profile", key="qa_profile", use_container_width=True):
-            set_current_page("profile")
+        if st.button("🗂️ Flashcards", key="qa_flashcards", use_container_width=True):
+            set_current_page("flashcards")
             st.rerun()
     with qa4:
-        if st.button("⚙️ Workspace Settings", key="qa_settings", use_container_width=True):
-            set_current_page("settings")
+        if st.button("🧭 Topic Explorer", key="qa_explorer", use_container_width=True):
+            set_current_page("topic_explorer")
             st.rerun()
 
     st.markdown('<h2 class="mentora-section-title">Your Learning Suite</h2>', unsafe_allow_html=True)
@@ -156,13 +160,13 @@ def render() -> None:
                 with st.container(border=True):
                     pill_cls = (
                         "mentora-status-pill mentora-status-pill--active"
-                        if card.is_active_day1
+                        if card.is_active
                         else "mentora-status-pill"
                     )
                     extra_stat = (
-                        f'<div class="mentora-card-stat">{escape_html(doc_count_text)}</div>'
+                        f'<div class="mentora-card-stat">{escape_html(doc_count_text)} ({summary.processed_documents} ready)</div>'
                         if card.key == "library"
-                        else '<div class="mentora-card-stat" style="opacity:0.75;">RAG-powered workflow</div>'
+                        else '<div class="mentora-card-stat" style="opacity:0.8;">Grounded in your PDFs</div>'
                     )
                     st.markdown(
                         f"""
@@ -187,10 +191,10 @@ def render() -> None:
     st.write("")
     left_col, right_col = st.columns([1.3, 1.0], gap="large")
 
-    # Recently Viewed Documents (honest empty state when 0 documents exist)
+    # Recently Uploaded / Viewed Documents (real DB records only)
     with left_col:
         st.markdown(
-            '<h2 class="mentora-section-title">Recently Viewed Documents</h2>',
+            '<h2 class="mentora-section-title">Recently Uploaded &amp; Viewed PDFs</h2>',
             unsafe_allow_html=True,
         )
         if not recent_docs:
@@ -201,7 +205,7 @@ def render() -> None:
     <h3 class="mentora-empty-title">No study documents yet</h3>
     <p class="mentora-empty-copy">
         Your library is ready! Upload your first PDF textbook, lecture slide deck, or paper
-        in <strong>My Library</strong> to extract and index its knowledge.
+        in <strong>My Library</strong> to unlock Ask Mentora, Summaries, Quizzes, and Revision Notes.
     </p>
 </div>
 """,
@@ -234,47 +238,47 @@ def render() -> None:
                             set_current_page("library")
                             st.rerun()
 
-    # Study Activity Overview & Getting Started Guidance
+    # Study Activity Overview & Getting Started Guidance (real numbers only)
     with right_col:
         st.markdown(
-            '<h2 class="mentora-section-title">Study Activity &amp; Getting Started</h2>',
+            '<h2 class="mentora-section-title">Workspace Overview &amp; Guide</h2>',
             unsafe_allow_html=True,
         )
         with st.container(border=True):
-            st.markdown("**Workspace Overview**")
+            st.markdown("**Real-Time Library Metrics**")
             st.markdown(
                 f"""
 <div class="mentora-info-row">
-    <span class="mentora-info-label">Account Status</span>
-    <span class="mentora-info-value">Active Student Workspace</span>
+    <span class="mentora-info-label">Uploaded Documents</span>
+    <span class="mentora-info-value">{summary.total_documents}</span>
 </div>
 <div class="mentora-info-row">
-    <span class="mentora-info-label">Documents Indexed</span>
-    <span class="mentora-info-value">{total_docs}</span>
+    <span class="mentora-info-label">Processed &amp; Ready</span>
+    <span class="mentora-info-value">{summary.processed_documents}</span>
 </div>
 <div class="mentora-info-row">
-    <span class="mentora-info-label">Current Release</span>
-    <span class="mentora-info-value">Day 2 • PDF &amp; RAG</span>
+    <span class="mentora-info-label">Pages &amp; Chunks Indexed</span>
+    <span class="mentora-info-value">{summary.total_pages} pages • {summary.total_chunks} chunks</span>
 </div>
 """,
                 unsafe_allow_html=True,
             )
             st.write("")
-            st.markdown("**Getting Started Checklist**")
+            st.markdown("**How to Study with Mentora**")
             st.markdown(
                 """
 <div class="mentora-step-list">
     <div class="mentora-step-item">
         <span class="mentora-step-num">1</span>
-        <span class="mentora-step-text">Verify your display name and study notification preferences in <strong>Settings</strong>.</span>
+        <span class="mentora-step-text">Upload your PDFs in <strong>My Library</strong> to extract pages and index vectors.</span>
     </div>
     <div class="mentora-step-item">
         <span class="mentora-step-num">2</span>
-        <span class="mentora-step-text">Upload your course PDFs in <strong>My Library</strong> to extract text and index semantic chunks.</span>
+        <span class="mentora-step-text">Use <strong>Ask Mentora</strong> for citation-backed Q&amp;A in Learn, Exam, or Quick mode.</span>
     </div>
     <div class="mentora-step-item">
         <span class="mentora-step-num">3</span>
-        <span class="mentora-step-text">Preview <strong>Ask Mentora</strong> (Day 3) where indexed documents power citation-backed Q&amp;A.</span>
+        <span class="mentora-step-text">Reinforce mastery with <strong>Smart Summaries</strong>, <strong>Practice MCQs</strong>, <strong>Flashcards</strong>, and <strong>Revision Notes</strong>.</span>
     </div>
 </div>
 """,
